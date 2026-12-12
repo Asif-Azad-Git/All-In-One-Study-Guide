@@ -1,69 +1,160 @@
-import Image from "next/image";
+"use client";
+
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { BookOpen, GraduationCap } from "lucide-react";
+import { mockNotes } from "@/lib/mock-notes";
+import type { Note } from "@/types/note";
+import { NoteCard } from "@/components/features/notes/feed/NoteCard";
+import { FilterBar } from "@/components/features/notes/feed/FilterBar";
+import { NoteReaderModal } from "@/components/features/notes/reader/NoteReaderModal";
+import { PasswordUnlockModal } from "@/components/features/notes/reader/PasswordUnlockModal";
+
+const BOOKMARK_KEY = "study-guide-bookmarks";
 
 export default function Home() {
+  const [query, setQuery] = useState("");
+  const [department, setDepartment] = useState("All");
+  const [semester, setSemester] = useState("All");
+  const [showBookmarksOnly, setShowBookmarksOnly] = useState(false);
+  const [bookmarks, setBookmarks] = useState<string[]>([]);
+  const [selected, setSelected] = useState<Note | null>(null);
+  const [unlockTarget, setUnlockTarget] = useState<Note | null>(null);
+  const [unlockedIds, setUnlockedIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(BOOKMARK_KEY);
+      if (saved) setBookmarks(JSON.parse(saved));
+    } catch {
+      setBookmarks([]);
+    }
+  }, []);
+
+  function toggleBookmark(id: string) {
+    let next: string[];
+    if (bookmarks.includes(id)) {
+      next = bookmarks.filter((b) => b !== id);
+    } else {
+      next = [...bookmarks, id];
+    }
+    setBookmarks(next);
+    localStorage.setItem(BOOKMARK_KEY, JSON.stringify(next));
+  }
+
+  const departments = [...new Set(mockNotes.map((n) => n.department))].sort();
+  const semesters = [...new Set(mockNotes.map((n) => n.semester))].sort();
+
+  const q = query.trim().toLowerCase();
+  const filtered = mockNotes.filter((n) => {
+    if (department !== "All" && n.department !== department) return false;
+    if (semester !== "All" && n.semester !== semester) return false;
+    if (showBookmarksOnly && !bookmarks.includes(n.id)) return false;
+    if (!q) return true;
+    const hay = [n.title, n.courseCode, n.courseTitle, n.author, ...n.tags]
+      .join(" ")
+      .toLowerCase();
+    return hay.includes(q);
+  });
+
+  function openNote(note: Note) {
+    if (note.isProtected && !unlockedIds.includes(note.id)) {
+      setUnlockTarget(note);
+    } else {
+      setSelected(note);
+    }
+  }
+
+  const totalDownloads = mockNotes.reduce((s, n) => s + n.downloads, 0);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+      <motion.header
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3 }}
+        className="flex flex-col gap-4"
+      >
+        <span className="inline-flex w-fit items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-zinc-300">
+          <GraduationCap className="size-4" /> All-in-One University Study Guide
+        </span>
+        <h1 className="text-3xl font-bold tracking-tight text-zinc-50 sm:text-4xl">
+          Study Hub
+        </h1>
+        <p className="max-w-2xl text-zinc-400">
+          Find course notes, read the summary instantly, and download the full
+          file. Locked notes need their password first.
+        </p>
+        <div className="flex gap-6 text-sm text-zinc-400">
+          <span>
+            <strong className="text-zinc-50">{mockNotes.length}</strong> notes
+          </span>
+          <span>
+            <strong className="text-zinc-50">{departments.length}</strong> departments
+          </span>
+          <span>
+            <strong className="text-zinc-50">{totalDownloads}</strong> downloads
+          </span>
+          <span>
+            <strong className="text-zinc-50">{bookmarks.length}</strong> bookmarked
+          </span>
+        </div>
+      </motion.header>
+
+      <div id="notes" className="mt-8">
+        <FilterBar
+          query={query}
+          onQueryChange={setQuery}
+          department={department}
+          onDepartmentChange={setDepartment}
+          semester={semester}
+          onSemesterChange={setSemester}
+          departments={departments}
+          semesters={semesters}
+          showBookmarksOnly={showBookmarksOnly}
+          onToggleBookmarksOnly={() => setShowBookmarksOnly(!showBookmarksOnly)}
+          resultCount={filtered.length}
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+      </div>
+
+      {filtered.length === 0 ? (
+        <div className="mt-10 rounded-2xl border border-dashed border-white/10 p-10 text-center">
+          <BookOpen className="mx-auto size-8 text-zinc-500" />
+          <p className="mt-3 font-medium text-zinc-200">No notes match</p>
+          <p className="mt-1 text-sm text-zinc-500">
+            Try a different search, department, semester, or clear bookmarks-only.
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+      ) : (
+        <motion.div layout className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <AnimatePresence mode="popLayout">
+            {filtered.map((note) => (
+              <NoteCard
+                key={note.id}
+                note={note}
+                isBookmarked={bookmarks.includes(note.id)}
+                onToggleBookmark={toggleBookmark}
+                onOpen={openNote}
+              />
+            ))}
+          </AnimatePresence>
+        </motion.div>
+      )}
+
+      <NoteReaderModal
+        note={selected}
+        isUnlocked={selected ? unlockedIds.includes(selected.id) : false}
+        onClose={() => setSelected(null)}
+      />
+      <PasswordUnlockModal
+        note={unlockTarget}
+        onClose={() => setUnlockTarget(null)}
+        onUnlocked={(note) => {
+          setUnlockedIds([...new Set([...unlockedIds, note.id])]);
+          setUnlockTarget(null);
+          setSelected(note);
+        }}
+      />
     </div>
   );
 }
