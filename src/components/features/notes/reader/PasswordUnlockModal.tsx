@@ -58,7 +58,7 @@ export function PasswordUnlockModal({
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         onClick={onClose}
-        className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+        className="fixed inset-0 z-50 flex items-center justify-center bg-[#17150f]/50 p-4 backdrop-blur-sm"
       >
         <motion.div
           initial={{ opacity: 0, scale: 0.96, y: 8 }}
@@ -69,28 +69,28 @@ export function PasswordUnlockModal({
           role="dialog"
           aria-modal="true"
           aria-label="Unlock protected note"
-          className="w-full max-w-sm rounded-2xl border border-white/10 bg-zinc-900 p-6"
+          className="w-full max-w-sm rounded-2xl border border-[#e3dccb] bg-[#fffdf6] p-6"
         >
           <div className="flex items-start justify-between">
-            <span className="flex size-10 items-center justify-center rounded-xl bg-amber-400/10 text-amber-300 ring-1 ring-amber-400/20">
+            <span className="flex size-10 items-center justify-center rounded-xl bg-[#f3e5c3] text-[#9a741f] ring-1 ring-[#e8d9b8]">
               <Lock className="size-5" />
             </span>
             <button
               type="button"
               onClick={onClose}
               aria-label="Close"
-              className="rounded-lg p-1.5 text-zinc-400 hover:bg-white/10 hover:text-white"
+              className="rounded-lg p-1.5 text-[#6f6a5e] hover:bg-[#f3e5c3] hover:text-[#17150f]"
             >
               <X className="size-5" />
             </button>
           </div>
 
-          <h2 className="mt-4 text-lg font-semibold text-zinc-50">
+          <h2 className="mt-4 text-lg font-semibold text-[#17150f]">
             Protected note
           </h2>
-          <p className="mt-1 text-sm text-zinc-400">{note.title}</p>
+          <p className="mt-1 text-sm text-[#6f6a5e]">{note.title}</p>
 
-          <label className="mt-4 block text-sm font-medium text-zinc-300">
+          <label className="mt-4 block text-sm font-medium text-[#3d392f]">
             Password
             <span className="relative mt-1.5 flex">
               <input
@@ -102,13 +102,13 @@ export function PasswordUnlockModal({
                   if (e.key === "Enter") submit();
                 }}
                 placeholder="Enter note password"
-                className="h-10 w-full rounded-lg border border-white/10 bg-zinc-950 px-3 pr-10 text-sm text-zinc-100 outline-none focus:border-white/30"
+                className="h-10 w-full rounded-lg border border-[#e3dccb] bg-[#fafaf7] px-3 pr-10 text-sm text-[#17150f] outline-none focus:border-[#d9a441]"
               />
               <button
                 type="button"
                 onClick={() => setShow(!show)}
                 aria-label={show ? "Hide password" : "Show password"}
-                className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-zinc-400 hover:text-white"
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-[#6f6a5e] hover:text-[#17150f]"
               >
                 {show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
               </button>
@@ -120,7 +120,7 @@ export function PasswordUnlockModal({
           <Button onClick={submit} disabled={submitting} className="mt-4 w-full">
             {submitting ? "Checking…" : "Unlock note"}
           </Button>
-          <p className="mt-2 text-center text-xs text-zinc-500">
+          <p className="mt-2 text-center text-xs text-[#17150f]0">
             Content and download stay locked until the password matches.
           </p>
         </motion.div>
