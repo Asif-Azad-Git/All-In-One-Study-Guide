@@ -10,6 +10,8 @@ import { FilterBar } from "@/components/features/notes/feed/FilterBar";
 import { NoteReaderModal } from "@/components/features/notes/reader/NoteReaderModal";
 import { PasswordUnlockModal } from "@/components/features/notes/reader/PasswordUnlockModal";
 import { NOTE_SELECTED_EVENT } from "@/components/layout/GlobalSearch";
+import { OPEN_UPLOAD_EVENT } from "@/components/layout/Navbar";
+import { UploadNoteModal } from "@/components/features/notes/upload";
 
 const BOOKMARK_KEY = "study-guide-bookmarks";
 const BOOKMARKS_EVENT = "study-guide-bookmarks-changed";
@@ -34,6 +36,8 @@ export default function Home() {
   const [selected, setSelected] = useState<Note | null>(null);
   const [unlockTarget, setUnlockTarget] = useState<Note | null>(null);
   const [unlockedIds, setUnlockedIds] = useState<string[]>([]);
+  const [notes, setNotes] = useState<Note[]>(mockNotes);
+  const [uploadOpen, setUploadOpen] = useState(false);
 
   function toggleBookmark(id: string) {
     let next: string[];
@@ -46,11 +50,11 @@ export default function Home() {
     window.dispatchEvent(new Event(BOOKMARKS_EVENT));
   }
 
-  const departments = [...new Set(mockNotes.map((n) => n.department))].sort();
-  const semesters = [...new Set(mockNotes.map((n) => n.semester))].sort();
+  const departments = [...new Set(notes.map((n) => n.department))].sort();
+  const semesters = [...new Set(notes.map((n) => n.semester))].sort();
 
   const q = query.trim().toLowerCase();
-  const filtered = mockNotes.filter((n) => {
+  const filtered = notes.filter((n) => {
     if (department !== "All" && n.department !== department) return false;
     if (semester !== "All" && n.semester !== semester) return false;
     if (showBookmarksOnly && !bookmarks.includes(n.id)) return false;
@@ -72,7 +76,7 @@ export default function Home() {
   useEffect(() => {
     function onNoteSelected(e: Event) {
       const detail = (e as CustomEvent<{ slug: string; note?: Note }>).detail;
-      const note = detail?.note ?? mockNotes.find((n) => n.slug === detail?.slug);
+      const note = detail?.note ?? notes.find((n) => n.slug === detail?.slug);
       if (note) openNote(note);
     }
     window.addEventListener(NOTE_SELECTED_EVENT, onNoteSelected);
@@ -80,7 +84,14 @@ export default function Home() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [unlockedIds]);
 
-  const totalDownloads = mockNotes.reduce((s, n) => s + n.downloads, 0);
+  useEffect(() => {
+    const open = () => setUploadOpen(true);
+    window.addEventListener(OPEN_UPLOAD_EVENT, open);
+    if (window.location.hash === "#upload") open();
+    return () => window.removeEventListener(OPEN_UPLOAD_EVENT, open);
+  }, []);
+
+  const totalDownloads = notes.reduce((s, n) => s + n.downloads, 0);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
@@ -102,7 +113,7 @@ export default function Home() {
         </p>
         <div className="flex gap-6 text-sm text-zinc-400">
           <span>
-            <strong className="text-zinc-50">{mockNotes.length}</strong> notes
+            <strong className="text-zinc-50">{notes.length}</strong> notes
           </span>
           <span>
             <strong className="text-zinc-50">{departments.length}</strong> departments
@@ -160,6 +171,11 @@ export default function Home() {
         note={selected}
         isUnlocked={selected ? unlockedIds.includes(selected.id) : false}
         onClose={() => setSelected(null)}
+      />
+      <UploadNoteModal
+        open={uploadOpen}
+        onClose={() => setUploadOpen(false)}
+        onSuccess={(note) => setNotes((prev) => [note, ...prev.filter((n) => n.id !== note.id)])}
       />
       <PasswordUnlockModal
         key={unlockTarget?.id ?? "none"}
