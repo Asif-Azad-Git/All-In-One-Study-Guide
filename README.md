@@ -1,36 +1,51 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# All-in-One University Study Guide
 
-## Getting Started
+Phase 1: **Online Notes Sharing** — students upload, search, read, bookmark and
+download course notes. Password-protected notes are verified server-side and
+downloaded through short-lived signed URLs.
 
-First, run the development server:
+Stack: Next.js (App Router) · TypeScript · Tailwind CSS · Shadcn UI (dark
+default) · Framer Motion · Lucide · Supabase (Postgres + private Storage) · Vercel.
 
+## Features
+- Study Hub feed with search, department/semester filters and bookmarks
+- `Ctrl+K` global search that opens the note in the reader
+- Reader modal with Markdown summary and PDF/Drive preview
+- Upload modal: PDF/text file (max 10 MB) or Google Drive link, optional password
+- Server-side password verification (`POST /api/notes/verify`) with rate
+  limiting; files live in a private bucket and are served via 1-hour signed URLs
+
+## Run locally
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # fill in your Supabase values
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Without Supabase configured the app still runs and shows clearly-labelled
+demo notes; uploads and real downloads need the setup below.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Supabase setup (required for real notes)
+1. Create a Supabase project; copy URL + anon key + service-role key into `.env.local`
+   (never expose the service-role key as a `NEXT_PUBLIC_` variable).
+2. SQL Editor → run `src/lib/supabase/schema.sql`.
+3. Storage → create a **private** bucket named `study-notes`
+   (10 MB limit; `application/pdf`, `text/plain`, `text/markdown`).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Details: [`docs/role-3-upload-backend.md`](docs/role-3-upload-backend.md).
 
-## Learn More
+## API
+| Route | Purpose |
+| --- | --- |
+| `GET /api/notes?department=&semester=&courseCode=&limit=` | Public note list |
+| `GET /api/notes/:id` | One public note |
+| `POST /api/notes` | Upload (multipart: file or Drive link, optional password) |
+| `POST /api/notes/verify` | `{ id, password? }` → signed `downloadUrl` |
 
-To learn more about Next.js, take a look at the following resources:
+## Verify
+```bash
+npm run lint && npm run build
+bash scripts/smoke-test-role3.sh http://127.0.0.1:3000
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Team ownership and roadmap: [`PROJECT_ROADMAP.md`](PROJECT_ROADMAP.md).
