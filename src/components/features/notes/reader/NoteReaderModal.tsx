@@ -122,10 +122,15 @@ function getPreview(note: Note) {
 export function NoteReaderModal({
   note,
   isUnlocked,
+  downloadUrl,
+  onRequestDownload,
   onClose,
 }: {
   note: Note | null;
   isUnlocked: boolean;
+  /** Signed URL from POST /api/notes/verify, when available. */
+  downloadUrl?: string;
+  onRequestDownload?: (note: Note) => void;
   onClose: () => void;
 }) {
   useEffect(() => {
@@ -136,7 +141,8 @@ export function NoteReaderModal({
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  const preview = note ? getPreview(note) : null;
+  const preview = note ? (downloadUrl && note.fileType === "pdf" ? downloadUrl : getPreview(note)) : null;
+  const effectiveDownloadUrl = downloadUrl || note?.fileUrl || "";
   const locked = !!note?.isProtected && !isUnlocked;
 
   return (
@@ -228,14 +234,13 @@ export function NoteReaderModal({
               <Button variant="outline" onClick={onClose}>
                 Close
               </Button>
-              {note.fileUrl ? (
-                locked ? (
-                  <Button disabled>
-                    <Download className="size-4" /> Unlock to download
-                  </Button>
-                ) : (
+              {locked ? (
+                <Button disabled>
+                  <Download className="size-4" /> Unlock to download
+                </Button>
+              ) : effectiveDownloadUrl ? (
                   <a
-                    href={note.fileUrl}
+                    href={effectiveDownloadUrl}
                     download={note.fileName}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -243,7 +248,10 @@ export function NoteReaderModal({
                   >
                     <Download className="size-4" /> Download
                   </a>
-                )
+              ) : onRequestDownload ? (
+                <Button onClick={() => onRequestDownload(note)}>
+                  <Download className="size-4" /> Download
+                </Button>
               ) : (
                 <Button disabled>
                   <Download className="size-4" /> No file attached
