@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { BookOpen, GraduationCap } from "lucide-react";
 import { mockNotes } from "@/lib/mock-notes";
@@ -11,25 +11,28 @@ import { NoteReaderModal } from "@/components/features/notes/reader/NoteReaderMo
 import { PasswordUnlockModal } from "@/components/features/notes/reader/PasswordUnlockModal";
 
 const BOOKMARK_KEY = "study-guide-bookmarks";
+const BOOKMARKS_EVENT = "study-guide-bookmarks-changed";
+let bookmarkCache = "[]";
+function subscribeBookmarks(cb: () => void) {
+  window.addEventListener("storage", cb);
+  window.addEventListener(BOOKMARKS_EVENT, cb);
+  return () => { window.removeEventListener("storage", cb); window.removeEventListener(BOOKMARKS_EVENT, cb); };
+}
+function getBookmarksSnapshot() {
+  try { bookmarkCache = localStorage.getItem(BOOKMARK_KEY) ?? "[]"; } catch { /* keep cache */ }
+  return bookmarkCache;
+}
 
 export default function Home() {
   const [query, setQuery] = useState("");
   const [department, setDepartment] = useState("All");
   const [semester, setSemester] = useState("All");
   const [showBookmarksOnly, setShowBookmarksOnly] = useState(false);
-  const [bookmarks, setBookmarks] = useState<string[]>([]);
+  const bookmarksJson = useSyncExternalStore(subscribeBookmarks, getBookmarksSnapshot, () => "[]");
+  const bookmarks: string[] = JSON.parse(bookmarksJson);
   const [selected, setSelected] = useState<Note | null>(null);
   const [unlockTarget, setUnlockTarget] = useState<Note | null>(null);
   const [unlockedIds, setUnlockedIds] = useState<string[]>([]);
-
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem(BOOKMARK_KEY);
-      if (saved) setBookmarks(JSON.parse(saved));
-    } catch {
-      setBookmarks([]);
-    }
-  }, []);
 
   function toggleBookmark(id: string) {
     let next: string[];
@@ -38,8 +41,8 @@ export default function Home() {
     } else {
       next = [...bookmarks, id];
     }
-    setBookmarks(next);
     localStorage.setItem(BOOKMARK_KEY, JSON.stringify(next));
+    window.dispatchEvent(new Event(BOOKMARKS_EVENT));
   }
 
   const departments = [...new Set(mockNotes.map((n) => n.department))].sort();
@@ -147,6 +150,7 @@ export default function Home() {
         onClose={() => setSelected(null)}
       />
       <PasswordUnlockModal
+        key={unlockTarget?.id ?? "none"}
         note={unlockTarget}
         onClose={() => setUnlockTarget(null)}
         onUnlocked={(note) => {

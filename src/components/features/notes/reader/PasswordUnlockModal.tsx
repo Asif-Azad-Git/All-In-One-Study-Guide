@@ -20,12 +20,6 @@ export function PasswordUnlockModal({
   const [error, setError] = useState("");
 
   useEffect(() => {
-    setPassword("");
-    setError("");
-    setShow(false);
-  }, [note?.id]);
-
-  useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.key === "Escape") onClose();
     }
@@ -36,6 +30,7 @@ export function PasswordUnlockModal({
   if (!note) return null;
 
   function submit() {
+    if (!note) return;
     if (password === note.password) {
       onUnlocked(note);
     } else {
