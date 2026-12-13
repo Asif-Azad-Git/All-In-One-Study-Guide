@@ -6,11 +6,10 @@ import { GraduationCap, Search, Upload } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { OPEN_GLOBAL_SEARCH_EVENT } from "./GlobalSearch";
 
-const links = [
-  { label: "Notes", href: "#notes" },
-  { label: "Courses", href: "#courses" },
-  { label: "Departments", href: "#departments" },
-];
+const links = [{ label: "Notes", href: "/#notes" }];
+
+/** Dispatched by the Navbar Upload button; the feed mounts UploadNoteModal. */
+export const OPEN_UPLOAD_EVENT = "open-upload-note";
 
 export function Navbar() {
   return (
@@ -54,15 +53,13 @@ export function Navbar() {
               Ctrl K
             </kbd>
           </button>
-          <Link
-            href="#upload"
-            className={buttonVariants({
-              size: "sm",
-              className: "hidden sm:inline-flex",
-            })}
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new Event(OPEN_UPLOAD_EVENT))}
+            className={buttonVariants({ size: "sm", className: "hidden sm:inline-flex" })}
           >
             <Upload className="size-4" /> Upload
-          </Link>
+          </button>
         </div>
       </nav>
     </motion.header>

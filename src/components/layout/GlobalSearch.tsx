@@ -4,29 +4,31 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { FileText, Lock, Search } from "lucide-react";
 import { mockNotes } from "@/lib/mock-notes";
+import { fetchNotes } from "@/lib/notes-api";
 import type { Note } from "@/types/note";
 
 /** Navbar (or anything else) opens the palette by dispatching this event. */
 export const OPEN_GLOBAL_SEARCH_EVENT = "open-global-search";
-/** Fired with `{ slug }` detail when a note is chosen — Member 2/3 can hook the reader modal here. */
+/** Fired with `{ slug, note }` detail when a note is chosen; the feed opens it in the reader. */
 export const NOTE_SELECTED_EVENT = "note:selected";
 
 export function GlobalSearch() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
+  const [notes, setNotes] = useState<Note[]>(mockNotes);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const results = useMemo<Note[]>(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return mockNotes;
-    return mockNotes.filter((n) =>
+    if (!q) return notes;
+    return notes.filter((n) =>
       [n.title, n.courseCode, n.courseTitle, n.department, n.author, ...n.tags]
         .join(" ")
         .toLowerCase()
         .includes(q),
     );
-  }, [query]);
+  }, [query, notes]);
 
   const close = useCallback(() => {
     setOpen(false);
@@ -37,7 +39,7 @@ export function GlobalSearch() {
   const select = useCallback(
     (note: Note) => {
       window.dispatchEvent(
-        new CustomEvent(NOTE_SELECTED_EVENT, { detail: { slug: note.slug } }),
+        new CustomEvent(NOTE_SELECTED_EVENT, { detail: { slug: note.slug, note } }),
       );
       close();
     },
@@ -61,7 +63,12 @@ export function GlobalSearch() {
   }, [close]);
 
   useEffect(() => {
-    if (open) inputRef.current?.focus();
+    if (open) {
+      inputRef.current?.focus();
+      fetchNotes().then((apiNotes) => {
+        if (apiNotes && apiNotes.length > 0) setNotes(apiNotes);
+      });
+    }
   }, [open]);
 
   return (
