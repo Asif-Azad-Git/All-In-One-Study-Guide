@@ -49,3 +49,13 @@ bash scripts/smoke-test-role3.sh http://127.0.0.1:3000
 ```
 
 Team ownership and roadmap: [`PROJECT_ROADMAP.md`](PROJECT_ROADMAP.md).
+
+
+## Archive frontend (KobiTalha branch)
+
+The award-level Archive editorial frontend from the approved Framer design is
+implemented in native Next.js components under
+`src/components/features/notes/archive/`, with tokens, featured-note data and
+motion presets in `src/lib/archive/`. See `docs/archive-frontend.md` for the
+design system, animation list and data behaviour. The upload backend and
+notes API are unchanged.
