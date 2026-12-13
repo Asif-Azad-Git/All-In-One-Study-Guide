@@ -16,7 +16,7 @@ interface UploadNoteModalProps {
 }
 
 const inputClass =
-  "w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 outline-none placeholder:text-zinc-500 focus:border-zinc-400";
+  "w-full rounded-lg border border-[#e3dccb] bg-[#fafaf7] px-3 py-2 text-sm text-[#17150f] outline-none placeholder:text-[#17150f]0 focus:border-zinc-400";
 
 export function UploadNoteModal({ open, onClose, onSuccess }: UploadNoteModalProps) {
   const [title, setTitle] = useState("");
@@ -104,7 +104,7 @@ export function UploadNoteModal({ open, onClose, onSuccess }: UploadNoteModalPro
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-0 sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-[#17150f]/50 p-0 sm:items-center sm:p-4"
       onClick={onClose}
       role="presentation"
     >
@@ -112,15 +112,15 @@ export function UploadNoteModal({ open, onClose, onSuccess }: UploadNoteModalPro
         role="dialog"
         aria-modal="true"
         aria-label="Upload a note"
-        className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-t-2xl bg-zinc-950 p-6 text-zinc-50 shadow-2xl sm:rounded-2xl"
+        className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-t-2xl bg-[#fafaf7] p-6 text-[#17150f] shadow-2xl sm:rounded-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-5 flex items-start justify-between">
           <div>
             <h2 className="text-lg font-semibold">Upload a note</h2>
-            <p className="text-sm text-zinc-400">Share a PDF / text file, or a Google Drive link.</p>
+            <p className="text-sm text-[#6f6a5e]">Share a PDF / text file, or a Google Drive link.</p>
           </div>
-          <button onClick={onClose} aria-label="Close" className="rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100">
+          <button onClick={onClose} aria-label="Close" className="rounded-lg p-1.5 text-[#6f6a5e] hover:bg-[#f3e5c3] hover:text-[#17150f]">
             <X className="size-5" aria-hidden />
           </button>
         </div>
@@ -152,14 +152,14 @@ export function UploadNoteModal({ open, onClose, onSuccess }: UploadNoteModalPro
               <input id="note-course-title" required value={courseTitle} onChange={(e) => setCourseTitle(e.target.value)} placeholder="e.g. Compiler Design" className={inputClass} disabled={submitting} />
             </div>
             <div className="sm:col-span-2">
-              <label htmlFor="note-tags" className="mb-1 block text-sm font-medium">Tags <span className="font-normal text-zinc-400">(comma-separated, optional)</span></label>
+              <label htmlFor="note-tags" className="mb-1 block text-sm font-medium">Tags <span className="font-normal text-[#6f6a5e]">(comma-separated, optional)</span></label>
               <input id="note-tags" value={tags} onChange={(e) => setTags(e.target.value)} placeholder="compiler, nfa, quiz" className={inputClass} disabled={submitting} />
             </div>
           </div>
 
           <div>
             <label htmlFor="note-summary" className="mb-1 block text-sm font-medium">
-              Quick summary <span className="font-normal text-zinc-400">(Markdown)</span> *
+              Quick summary <span className="font-normal text-[#6f6a5e]">(Markdown)</span> *
             </label>
             <textarea
               id="note-summary" required rows={5} value={content} maxLength={5000}
@@ -167,7 +167,7 @@ export function UploadNoteModal({ open, onClose, onSuccess }: UploadNoteModalPro
               placeholder={"## Lexical Analysis\n\nConverts source code into **tokens**…"}
               className={`${inputClass} font-mono resize-y`} disabled={submitting}
             />
-            <p className="mt-1 text-right text-xs text-zinc-500">{content.length}/5000</p>
+            <p className="mt-1 text-right text-xs text-[#17150f]0">{content.length}/5000</p>
           </div>
 
           <fieldset>
@@ -177,7 +177,7 @@ export function UploadNoteModal({ open, onClose, onSuccess }: UploadNoteModalPro
                 <button
                   key={s} type="button" role="tab" aria-selected={source === s}
                   onClick={() => { setSource(s); setError(null); }}
-                  className={`rounded-lg border px-3 py-1.5 text-sm ${source === s ? "border-zinc-50 bg-zinc-50 text-zinc-950" : "border-zinc-700 text-zinc-300 hover:border-zinc-500"}`}
+                  className={`rounded-lg border px-3 py-1.5 text-sm ${source === s ? "border-[#17150f] bg-[#17150f] text-[#fafaf7]" : "border-[#e3dccb] text-[#3d392f] hover:border-[#d9a441]"}`}
                   disabled={submitting}
                 >
                   {s === "file" ? "Device upload" : "Google Drive link"}
@@ -188,9 +188,9 @@ export function UploadNoteModal({ open, onClose, onSuccess }: UploadNoteModalPro
               <DragDropZone file={file} onFileChange={setFile} error={fileError} onError={setFileError} disabled={submitting} />
             ) : (
               <div>
-                <label htmlFor="note-drive" className="mb-1 block text-sm text-zinc-300">Google Drive link</label>
+                <label htmlFor="note-drive" className="mb-1 block text-sm text-[#3d392f]">Google Drive link</label>
                 <input id="note-drive" type="url" value={driveUrl} onChange={(e) => setDriveUrl(e.target.value)} placeholder="https://drive.google.com/file/d/…/view" className={inputClass} disabled={submitting} />
-                <p className="mt-1 text-xs text-zinc-500">Make sure the Drive file is shared as “Anyone with the link”.</p>
+                <p className="mt-1 text-xs text-[#17150f]0">Make sure the Drive file is shared as “Anyone with the link”.</p>
               </div>
             )}
           </fieldset>
