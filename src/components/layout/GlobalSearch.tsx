@@ -8,7 +8,7 @@ import type { Note } from "@/types/note";
 
 /** Navbar (or anything else) opens the palette by dispatching this event. */
 export const OPEN_GLOBAL_SEARCH_EVENT = "open-global-search";
-/** Fired with `{ slug }` detail when a note is chosen — Member 2/3 can hook the reader modal here. */
+/** Fired with `{ slug, note }` detail when a note is chosen; the feed opens it in the reader. */
 export const NOTE_SELECTED_EVENT = "note:selected";
 
 export function GlobalSearch() {
@@ -37,7 +37,7 @@ export function GlobalSearch() {
   const select = useCallback(
     (note: Note) => {
       window.dispatchEvent(
-        new CustomEvent(NOTE_SELECTED_EVENT, { detail: { slug: note.slug } }),
+        new CustomEvent(NOTE_SELECTED_EVENT, { detail: { slug: note.slug, note } }),
       );
       close();
     },

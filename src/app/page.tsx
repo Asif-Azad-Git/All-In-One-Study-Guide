@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { BookOpen, GraduationCap } from "lucide-react";
 import { mockNotes } from "@/lib/mock-notes";
@@ -9,6 +9,7 @@ import { NoteCard } from "@/components/features/notes/feed/NoteCard";
 import { FilterBar } from "@/components/features/notes/feed/FilterBar";
 import { NoteReaderModal } from "@/components/features/notes/reader/NoteReaderModal";
 import { PasswordUnlockModal } from "@/components/features/notes/reader/PasswordUnlockModal";
+import { NOTE_SELECTED_EVENT } from "@/components/layout/GlobalSearch";
 
 const BOOKMARK_KEY = "study-guide-bookmarks";
 const BOOKMARKS_EVENT = "study-guide-bookmarks-changed";
@@ -67,6 +68,17 @@ export default function Home() {
       setSelected(note);
     }
   }
+
+  useEffect(() => {
+    function onNoteSelected(e: Event) {
+      const detail = (e as CustomEvent<{ slug: string; note?: Note }>).detail;
+      const note = detail?.note ?? mockNotes.find((n) => n.slug === detail?.slug);
+      if (note) openNote(note);
+    }
+    window.addEventListener(NOTE_SELECTED_EVENT, onNoteSelected);
+    return () => window.removeEventListener(NOTE_SELECTED_EVENT, onNoteSelected);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [unlockedIds]);
 
   const totalDownloads = mockNotes.reduce((s, n) => s + n.downloads, 0);
 
