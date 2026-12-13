@@ -75,7 +75,7 @@ export function GlobalSearch() {
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-50 flex items-start justify-center bg-black/60 p-4 pt-[12vh] backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-start justify-center bg-[#17150f]/45 p-4 pt-[12vh] backdrop-blur-sm"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -85,15 +85,15 @@ export function GlobalSearch() {
             role="dialog"
             aria-modal="true"
             aria-label="Search notes"
-            className="w-full max-w-xl overflow-hidden rounded-2xl border border-white/10 bg-zinc-900/90 shadow-2xl backdrop-blur-xl"
-            initial={{ opacity: 0, y: -12, scale: 0.98 }}
+            className="w-full max-w-xl overflow-hidden rounded-2xl border border-[#e3dccb] bg-[#fffdf6] shadow-2xl backdrop-blur-xl"
+            initial={{ opacity: 0, y: -16, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -12, scale: 0.98 }}
-            transition={{ duration: 0.18 }}
+            transition={{ type: "spring", duration: 0.4, bounce: 0.15 }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center gap-3 border-b border-white/10 px-4">
-              <Search className="size-5 shrink-0 text-zinc-400" />
+            <div className="flex items-center gap-3 border-b border-[#e3dccb] px-4">
+              <Search className="size-5 shrink-0 text-[#6f6a5e]" />
               <input
                 ref={inputRef}
                 value={query}
@@ -113,16 +113,16 @@ export function GlobalSearch() {
                   }
                 }}
                 placeholder="Search notes, courses, tags…"
-                className="h-14 w-full bg-transparent text-sm outline-none placeholder:text-zinc-500"
+                className="h-14 w-full bg-transparent text-sm outline-none placeholder:text-[#17150f]0"
               />
-              <kbd className="shrink-0 rounded border border-white/10 px-1.5 py-0.5 text-[10px] text-zinc-400">
+              <kbd className="shrink-0 rounded border border-[#e3dccb] px-1.5 py-0.5 text-[10px] text-[#6f6a5e]">
                 ESC
               </kbd>
             </div>
 
             <ul className="max-h-[50vh] overflow-y-auto p-2">
               {results.length === 0 && (
-                <li className="px-3 py-8 text-center text-sm text-zinc-500">
+                <li className="px-3 py-8 text-center text-sm text-[#17150f]0">
                   No notes found for “{query}”.
                 </li>
               )}
@@ -133,20 +133,20 @@ export function GlobalSearch() {
                     onMouseEnter={() => setActive(i)}
                     onClick={() => select(note)}
                     className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left ${
-                      i === active ? "bg-white/10" : ""
+                      i === active ? "bg-[#f3e5c3]" : ""
                     }`}
                   >
-                    <FileText className="size-5 shrink-0 text-zinc-400" />
+                    <FileText className="size-5 shrink-0 text-[#6f6a5e]" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-medium">
                         {note.title}
                       </span>
-                      <span className="block truncate text-xs text-zinc-400">
+                      <span className="block truncate text-xs text-[#6f6a5e]">
                         {note.courseCode} · {note.courseTitle} · {note.author}
                       </span>
                     </span>
                     {note.isProtected && (
-                      <Lock className="size-4 shrink-0 text-amber-400" />
+                      <Lock className="size-4 shrink-0 text-[#9a741f]" />
                     )}
                   </button>
                 </li>
