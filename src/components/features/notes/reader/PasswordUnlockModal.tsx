@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Eye, EyeOff, Lock, X } from "lucide-react";
 import type { Note } from "@/types/note";
 import { Button } from "@/components/ui/button";
+import { verifyNoteDownload } from "@/lib/notes-api";
 
 export function PasswordUnlockModal({
   note,
@@ -13,11 +14,12 @@ export function PasswordUnlockModal({
 }: {
   note: Note | null;
   onClose: () => void;
-  onUnlocked: (note: Note) => void;
+  onUnlocked: (note: Note, downloadUrl?: string) => void;
 }) {
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -29,13 +31,24 @@ export function PasswordUnlockModal({
 
   if (!note) return null;
 
-  function submit() {
-    if (!note) return;
-    if (password === note.password) {
-      onUnlocked(note);
-    } else {
-      setError("Wrong password. Try again.");
+  async function submit() {
+    if (!note || submitting) return;
+    setSubmitting(true);
+    setError("");
+    const result = await verifyNoteDownload(note.id, password);
+    setSubmitting(false);
+    if (result.ok) {
+      onUnlocked(note, result.downloadUrl);
+      return;
     }
+    // Demo fallback: mock notes (API notes never expose `password`) unlock
+    // locally when Supabase/API is not configured yet.
+    if (note.password && (result.status === 404 || result.status >= 500 || result.status === 0)) {
+      if (password === note.password) onUnlocked(note);
+      else setError("Wrong password. Try again.");
+      return;
+    }
+    setError(result.status === 401 ? "Wrong password. Try again." : result.error);
   }
 
   return (
@@ -104,8 +117,8 @@ export function PasswordUnlockModal({
 
           {error && <p className="mt-2 text-sm text-red-400">{error}</p>}
 
-          <Button onClick={submit} className="mt-4 w-full">
-            Unlock note
+          <Button onClick={submit} disabled={submitting} className="mt-4 w-full">
+            {submitting ? "Checking…" : "Unlock note"}
           </Button>
           <p className="mt-2 text-center text-xs text-zinc-500">
             Content and download stay locked until the password matches.

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { FileText, Lock, Search } from "lucide-react";
 import { mockNotes } from "@/lib/mock-notes";
+import { fetchNotes } from "@/lib/notes-api";
 import type { Note } from "@/types/note";
 
 /** Navbar (or anything else) opens the palette by dispatching this event. */
@@ -15,18 +16,19 @@ export function GlobalSearch() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
+  const [notes, setNotes] = useState<Note[]>(mockNotes);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const results = useMemo<Note[]>(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return mockNotes;
-    return mockNotes.filter((n) =>
+    if (!q) return notes;
+    return notes.filter((n) =>
       [n.title, n.courseCode, n.courseTitle, n.department, n.author, ...n.tags]
         .join(" ")
         .toLowerCase()
         .includes(q),
     );
-  }, [query]);
+  }, [query, notes]);
 
   const close = useCallback(() => {
     setOpen(false);
@@ -61,7 +63,12 @@ export function GlobalSearch() {
   }, [close]);
 
   useEffect(() => {
-    if (open) inputRef.current?.focus();
+    if (open) {
+      inputRef.current?.focus();
+      fetchNotes().then((apiNotes) => {
+        if (apiNotes && apiNotes.length > 0) setNotes(apiNotes);
+      });
+    }
   }, [open]);
 
   return (

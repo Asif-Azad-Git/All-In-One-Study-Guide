@@ -12,6 +12,7 @@ import { PasswordUnlockModal } from "@/components/features/notes/reader/Password
 import { NOTE_SELECTED_EVENT } from "@/components/layout/GlobalSearch";
 import { OPEN_UPLOAD_EVENT } from "@/components/layout/Navbar";
 import { UploadNoteModal } from "@/components/features/notes/upload";
+import { fetchNotes, verifyNoteDownload } from "@/lib/notes-api";
 
 const BOOKMARK_KEY = "study-guide-bookmarks";
 const BOOKMARKS_EVENT = "study-guide-bookmarks-changed";
@@ -38,6 +39,8 @@ export default function Home() {
   const [unlockedIds, setUnlockedIds] = useState<string[]>([]);
   const [notes, setNotes] = useState<Note[]>(mockNotes);
   const [uploadOpen, setUploadOpen] = useState(false);
+  const [usingDemoData, setUsingDemoData] = useState(false);
+  const [downloadUrls, setDownloadUrls] = useState<Record<string, string>>({});
 
   function toggleBookmark(id: string) {
     let next: string[];
@@ -91,6 +94,29 @@ export default function Home() {
     return () => window.removeEventListener(OPEN_UPLOAD_EVENT, open);
   }, []);
 
+  useEffect(() => {
+    let cancelled = false;
+    fetchNotes().then((apiNotes) => {
+      if (cancelled) return;
+      if (apiNotes && apiNotes.length > 0) {
+        setNotes(apiNotes);
+        setUsingDemoData(false);
+      } else {
+        // Supabase not configured / no notes yet — keep demo notes visible.
+        setUsingDemoData(true);
+      }
+    });
+    return () => { cancelled = true; };
+  }, []);
+
+  async function requestDownload(note: Note) {
+    const result = await verifyNoteDownload(note.id);
+    if (result.ok) {
+      setDownloadUrls((prev) => ({ ...prev, [note.id]: result.downloadUrl }));
+      window.open(result.downloadUrl, "_blank", "noopener,noreferrer");
+    }
+  }
+
   const totalDownloads = notes.reduce((s, n) => s + n.downloads, 0);
 
   return (
@@ -111,6 +137,11 @@ export default function Home() {
           Find course notes, read the summary instantly, and download the full
           file. Locked notes need their password first.
         </p>
+        {usingDemoData && (
+          <p className="w-fit rounded-lg border border-amber-400/20 bg-amber-400/10 px-3 py-1.5 text-xs text-amber-200">
+            Showing demo notes — connect Supabase (see README) to load real uploads.
+          </p>
+        )}
         <div className="flex gap-6 text-sm text-zinc-400">
           <span>
             <strong className="text-zinc-50">{notes.length}</strong> notes
@@ -170,18 +201,21 @@ export default function Home() {
       <NoteReaderModal
         note={selected}
         isUnlocked={selected ? unlockedIds.includes(selected.id) : false}
+        downloadUrl={selected ? downloadUrls[selected.id] : undefined}
+        onRequestDownload={requestDownload}
         onClose={() => setSelected(null)}
       />
       <UploadNoteModal
         open={uploadOpen}
         onClose={() => setUploadOpen(false)}
-        onSuccess={(note) => setNotes((prev) => [note, ...prev.filter((n) => n.id !== note.id)])}
+        onSuccess={(note) => { setUsingDemoData(false); setNotes((prev) => [note, ...prev.filter((n) => n.id !== note.id && !n.id.startsWith("note-"))]); }}
       />
       <PasswordUnlockModal
         key={unlockTarget?.id ?? "none"}
         note={unlockTarget}
         onClose={() => setUnlockTarget(null)}
-        onUnlocked={(note) => {
+        onUnlocked={(note, downloadUrl) => {
+          if (downloadUrl) setDownloadUrls((prev) => ({ ...prev, [note.id]: downloadUrl }));
           setUnlockedIds([...new Set([...unlockedIds, note.id])]);
           setUnlockTarget(null);
           setSelected(note);
