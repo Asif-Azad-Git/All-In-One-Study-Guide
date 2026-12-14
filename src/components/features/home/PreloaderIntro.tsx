@@ -50,18 +50,33 @@ type StudyItemKind = "book" | "laptop" | "pen" | "calculator";
  *  center wave, student, counter and LOADING stay uncluttered. */
 const FALLING_ITEMS: {
   kind: StudyItemKind; left: string; size: number; delay: number;
-  duration: number; drift: number; rotate: number; opacity: number; color: string;
+  duration: number; drift: number; rotate: number; opacity: number;
+  color: string; fall: string;
 }[] = [
-  { kind: "book",       left: "5%",  size: 34, delay: 0, duration: 4200, drift: 26,  rotate: -14, opacity: 0.92, color: "#f59e0b" },
-  { kind: "laptop",     left: "11%", size: 40, delay: 120, duration: 4100, drift: -18, rotate: 10,  opacity: 0.85,  color: "#93c5fd" },
-  { kind: "pen",        left: "17%", size: 30, delay: 300, duration: 3900, drift: 14,  rotate: 22,  opacity: 0.88, color: "#fca5a5" },
-  { kind: "calculator", left: "8%",  size: 28, delay: 480, duration: 3700, drift: 20,  rotate: -10, opacity: 0.8, color: "#a7f3d0" },
-  { kind: "book",       left: "20%", size: 26, delay: 650, duration: 3500, drift: -12, rotate: 16,  opacity: 0.78, color: "#c4b5fd" },
-  { kind: "laptop",     left: "88%", size: 38, delay: 60, duration: 4150, drift: -24, rotate: -12, opacity: 0.9,  color: "#93c5fd" },
-  { kind: "book",       left: "93%", size: 32, delay: 220, duration: 4000, drift: 16,  rotate: 14,  opacity: 0.92, color: "#fbbf24" },
-  { kind: "calculator", left: "82%", size: 27, delay: 400, duration: 3800, drift: -16, rotate: 12,  opacity: 0.82, color: "#a7f3d0" },
-  { kind: "pen",        left: "95%", size: 29, delay: 560, duration: 3600, drift: -20, rotate: -20, opacity: 0.86,  color: "#fca5a5" },
-  { kind: "book",       left: "78%", size: 25, delay: 750, duration: 3400, drift: 12,  rotate: -16, opacity: 0.78,  color: "#fda4af" },
+  // Left column
+  { kind: "book",       left: "4%",  size: 36, delay: 0,    duration: 4200, drift: 26,  rotate: -14, opacity: 1,    color: "#f59e0b", fall: "74vh" },
+  { kind: "laptop",     left: "10%", size: 42, delay: 150,  duration: 4050, drift: -18, rotate: 10,  opacity: 0.97, color: "#60a5fa", fall: "72vh" },
+  { kind: "pen",        left: "16%", size: 32, delay: 350,  duration: 3850, drift: 14,  rotate: 22,  opacity: 0.98, color: "#f87171", fall: "70vh" },
+  { kind: "calculator", left: "7%",  size: 30, delay: 550,  duration: 3650, drift: 20,  rotate: -10, opacity: 0.96, color: "#34d399", fall: "73vh" },
+  { kind: "book",       left: "20%", size: 28, delay: 750,  duration: 3450, drift: -12, rotate: 16,  opacity: 0.95, color: "#a78bfa", fall: "69vh" },
+  { kind: "pen",        left: "13%", size: 27, delay: 950,  duration: 3250, drift: 18,  rotate: -18, opacity: 0.96, color: "#fbbf24", fall: "71vh" },
+  { kind: "laptop",     left: "23%", size: 30, delay: 1150, duration: 3050, drift: -14, rotate: 12,  opacity: 0.95, color: "#38bdf8", fall: "68vh" },
+  // Center lane — descend to just above the wave/student, arriving as
+  // loading hits 100% and the reveal triggers (never overlapping them).
+  { kind: "book",       left: "36%", size: 34, delay: 100,  duration: 4400, drift: 10,  rotate: -12, opacity: 1,    color: "#f59e0b", fall: "36vh" },
+  { kind: "calculator", left: "44%", size: 29, delay: 400,  duration: 4100, drift: -8,  rotate: 10,  opacity: 0.98, color: "#34d399", fall: "34vh" },
+  { kind: "laptop",     left: "52%", size: 38, delay: 700,  duration: 3800, drift: 12,  rotate: -10, opacity: 0.99, color: "#60a5fa", fall: "37vh" },
+  { kind: "pen",        left: "59%", size: 30, delay: 1000, duration: 3500, drift: -10, rotate: 18,  opacity: 0.97, color: "#f87171", fall: "35vh" },
+  { kind: "book",       left: "47%", size: 27, delay: 1300, duration: 3200, drift: 8,   rotate: 14,  opacity: 0.96, color: "#fb7185", fall: "33vh" },
+  { kind: "calculator", left: "64%", size: 26, delay: 1600, duration: 2900, drift: -12, rotate: -14, opacity: 0.95, color: "#a78bfa", fall: "36vh" },
+  // Right column
+  { kind: "laptop",     left: "87%", size: 40, delay: 80,   duration: 4120, drift: -24, rotate: -12, opacity: 0.99, color: "#60a5fa", fall: "72vh" },
+  { kind: "book",       left: "93%", size: 34, delay: 280,  duration: 3920, drift: 16,  rotate: 14,  opacity: 1,    color: "#fbbf24", fall: "74vh" },
+  { kind: "calculator", left: "81%", size: 29, delay: 500,  duration: 3700, drift: -16, rotate: 12,  opacity: 0.97, color: "#34d399", fall: "70vh" },
+  { kind: "pen",        left: "95%", size: 31, delay: 700,  duration: 3500, drift: -20, rotate: -20, opacity: 0.98, color: "#f87171", fall: "71vh" },
+  { kind: "book",       left: "77%", size: 27, delay: 900,  duration: 3300, drift: 12,  rotate: -16, opacity: 0.96, color: "#fb7185", fall: "69vh" },
+  { kind: "laptop",     left: "90%", size: 30, delay: 1100, duration: 3100, drift: -14, rotate: 16,  opacity: 0.95, color: "#38bdf8", fall: "68vh" },
+  { kind: "calculator", left: "84%", size: 26, delay: 1300, duration: 2900, drift: 18,  rotate: -12, opacity: 0.95, color: "#f59e0b", fall: "70vh" },
 ];
 
 function StudyItemIcon({ kind, color }: { kind: StudyItemKind; color: string }) {
@@ -70,26 +85,26 @@ function StudyItemIcon({ kind, color }: { kind: StudyItemKind; color: string }) 
     <svg viewBox="0 0 48 48" aria-hidden className="h-full w-full" style={{ filter: "drop-shadow(0 5px 12px rgba(0,0,0,0.55)) drop-shadow(0 0 3px rgba(255,255,255,0.35))" }}>
       {kind === "book" && (
         <g {...common}>
-          <path d="M24 10 C19 6 12 5.5 7 7 V38 C12 36.5 19 37 24 41 C29 37 36 36.5 41 38 V7 C36 5.5 29 6 24 10Z" fill="rgba(255,255,255,0.24)" />
+          <path d="M24 10 C19 6 12 5.5 7 7 V38 C12 36.5 19 37 24 41 C29 37 36 36.5 41 38 V7 C36 5.5 29 6 24 10Z" fill={color} fillOpacity={0.88} />
           <path d="M24 10 V41" />
         </g>
       )}
       {kind === "laptop" && (
         <g {...common}>
-          <rect x="10" y="10" width="28" height="20" rx="2.5" fill="rgba(255,255,255,0.24)" />
-          <path d="M6 36 H42 L39 30 H9 Z" fill="rgba(255,255,255,0.18)" />
+          <rect x="10" y="10" width="28" height="20" rx="2.5" fill={color} fillOpacity={0.88} />
+          <path d="M6 36 H42 L39 30 H9 Z" fill={color} fillOpacity={0.65} />
           <path d="M17 17 L22 20 L17 23 M26 24 H32" />
         </g>
       )}
       {kind === "pen" && (
         <g {...common}>
-          <path d="M34 6 L42 14 L20 36 L10 40 L14 30 Z" fill="rgba(255,255,255,0.24)" />
+          <path d="M34 6 L42 14 L20 36 L10 40 L14 30 Z" fill={color} fillOpacity={0.88} />
           <path d="M30 10 L38 18" />
         </g>
       )}
       {kind === "calculator" && (
         <g {...common}>
-          <rect x="13" y="6" width="22" height="36" rx="3" fill="rgba(255,255,255,0.24)" />
+          <rect x="13" y="6" width="22" height="36" rx="3" fill={color} fillOpacity={0.88} />
           <rect x="17" y="11" width="14" height="7" rx="1.5" />
           <path d="M18 24h.01M24 24h.01M30 24h.01M18 30h.01M24 30h.01M30 30h.01M18 36h.01M24 36h.01M30 36h.01" strokeWidth={3.4} />
         </g>
@@ -259,8 +274,8 @@ export function PreloaderIntro() {
         @keyframes preloader-fall {
           0% { transform: translate3d(0,-12vh,0) rotate(0deg); opacity:0; }
           12% { opacity: var(--item-opacity); }
-          82% { opacity: var(--item-opacity); }
-          100% { transform: translate3d(var(--drift), 72vh, 0) rotate(var(--rotate)); opacity:0; }
+          92% { opacity: var(--item-opacity); }
+          100% { transform: translate3d(var(--drift), var(--fall), 0) rotate(var(--rotate)); opacity:0; }
         }
         @keyframes preloader-bg-in {
           from { transform: scale(1.06); opacity:0.4; }
@@ -328,6 +343,7 @@ export function PreloaderIntro() {
                 "--drift": `${item.drift}px`,
                 "--rotate": `${item.rotate}deg`,
                 "--item-opacity": item.opacity,
+                "--fall": item.fall,
                 animation: `preloader-fall ${item.duration}ms ease-in-out ${item.delay}ms both`,
               } as React.CSSProperties
             }
