@@ -17,6 +17,7 @@ import { NOTE_SELECTED_EVENT } from "@/components/layout/GlobalSearch";
 import { OPEN_UPLOAD_EVENT } from "@/components/layout/Navbar";
 import { UploadNoteModal } from "@/components/features/notes/upload";
 import { fetchNotes, verifyNoteDownload } from "@/lib/notes-api";
+import { PreloaderIntro } from "@/components/features/home/PreloaderIntro";
 
 const BOOKMARK_KEY = "study-guide-bookmarks";
 const BOOKMARKS_EVENT = "study-guide-bookmarks-changed";
@@ -127,6 +128,7 @@ export default function Home() {
 
   return (
     <div className="bg-[#fafaf7] text-[#17150f]">
+      <PreloaderIntro />
       <ArchiveHero query={query} onQueryChange={setQuery} activePick={activePick} onPick={handlePick} />
       <DepartmentTicker />
       <section id="notes" className="mx-auto max-w-[1200px] scroll-mt-24 px-4 py-14 sm:px-6 lg:px-10">
