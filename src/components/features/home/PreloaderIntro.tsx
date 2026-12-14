@@ -43,6 +43,61 @@ const DROP_MS = 650;
 const LOAD_MS = 3900;
 const EXIT_MS = 650;
 
+
+type StudyItemKind = "book" | "laptop" | "pen" | "calculator";
+
+/** Peripheral falling study items — biased to the sides/margins so the
+ *  center wave, student, counter and LOADING stay uncluttered. */
+const FALLING_ITEMS: {
+  kind: StudyItemKind; left: string; size: number; delay: number;
+  duration: number; drift: number; rotate: number; opacity: number; color: string;
+}[] = [
+  { kind: "book",       left: "5%",  size: 34, delay: 0,    duration: 3600, drift: 26,  rotate: -14, opacity: 0.85, color: "#f59e0b" },
+  { kind: "laptop",     left: "11%", size: 40, delay: 500,  duration: 3300, drift: -18, rotate: 10,  opacity: 0.7,  color: "#93c5fd" },
+  { kind: "pen",        left: "17%", size: 30, delay: 1100, duration: 2700, drift: 14,  rotate: 22,  opacity: 0.75, color: "#fca5a5" },
+  { kind: "calculator", left: "8%",  size: 28, delay: 1700, duration: 2100, drift: 20,  rotate: -10, opacity: 0.65, color: "#a7f3d0" },
+  { kind: "book",       left: "20%", size: 26, delay: 2300, duration: 1500, drift: -12, rotate: 16,  opacity: 0.55, color: "#c4b5fd" },
+  { kind: "laptop",     left: "88%", size: 38, delay: 250,  duration: 3500, drift: -24, rotate: -12, opacity: 0.8,  color: "#93c5fd" },
+  { kind: "book",       left: "93%", size: 32, delay: 800,  duration: 3000, drift: 16,  rotate: 14,  opacity: 0.85, color: "#fbbf24" },
+  { kind: "calculator", left: "82%", size: 27, delay: 1400, duration: 2400, drift: -16, rotate: 12,  opacity: 0.65, color: "#a7f3d0" },
+  { kind: "pen",        left: "95%", size: 29, delay: 2000, duration: 1800, drift: -20, rotate: -20, opacity: 0.7,  color: "#fca5a5" },
+  { kind: "book",       left: "78%", size: 25, delay: 2600, duration: 1200, drift: 12,  rotate: -16, opacity: 0.5,  color: "#fda4af" },
+];
+
+function StudyItemIcon({ kind, color }: { kind: StudyItemKind; color: string }) {
+  const common = { fill: "none", stroke: color, strokeWidth: 2.4, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+  return (
+    <svg viewBox="0 0 48 48" aria-hidden className="h-full w-full" style={{ filter: "drop-shadow(0 4px 10px rgba(0,0,0,0.35))" }}>
+      {kind === "book" && (
+        <g {...common}>
+          <path d="M24 10 C19 6 12 5.5 7 7 V38 C12 36.5 19 37 24 41 C29 37 36 36.5 41 38 V7 C36 5.5 29 6 24 10Z" fill="rgba(255,255,255,0.14)" />
+          <path d="M24 10 V41" />
+        </g>
+      )}
+      {kind === "laptop" && (
+        <g {...common}>
+          <rect x="10" y="10" width="28" height="20" rx="2.5" fill="rgba(255,255,255,0.14)" />
+          <path d="M6 36 H42 L39 30 H9 Z" fill="rgba(255,255,255,0.1)" />
+          <path d="M17 17 L22 20 L17 23 M26 24 H32" />
+        </g>
+      )}
+      {kind === "pen" && (
+        <g {...common}>
+          <path d="M34 6 L42 14 L20 36 L10 40 L14 30 Z" fill="rgba(255,255,255,0.14)" />
+          <path d="M30 10 L38 18" />
+        </g>
+      )}
+      {kind === "calculator" && (
+        <g {...common}>
+          <rect x="13" y="6" width="22" height="36" rx="3" fill="rgba(255,255,255,0.14)" />
+          <rect x="17" y="11" width="14" height="7" rx="1.5" />
+          <path d="M18 24h.01M24 24h.01M30 24h.01M18 30h.01M24 30h.01M30 30h.01M18 36h.01M24 36h.01M30 36h.01" strokeWidth={3.4} />
+        </g>
+      )}
+    </svg>
+  );
+}
+
 function FallbackScene() {
   // Lightweight architectural nod to AIUB's circular Gol Building.
   return (
@@ -201,6 +256,12 @@ export function PreloaderIntro() {
           0%,100% { transform: rotate(-24deg); }
           50% { transform: rotate(24deg); }
         }
+        @keyframes preloader-fall {
+          0% { transform: translate3d(0,-12vh,0) rotate(0deg); opacity:0; }
+          12% { opacity: var(--item-opacity); }
+          82% { opacity: var(--item-opacity); }
+          100% { transform: translate3d(var(--drift), 72vh, 0) rotate(var(--rotate)); opacity:0; }
+        }
         @keyframes preloader-bg-in {
           from { transform: scale(1.06); opacity:0.4; }
           to { transform: scale(1); opacity:1; }
@@ -251,6 +312,29 @@ export function PreloaderIntro() {
           }}
         />
       )}
+
+      {/* Gently falling study items (peripheral, loading phase only) */}
+      {phase === "loading" &&
+        FALLING_ITEMS.map((item, i) => (
+          <div
+            key={i}
+            aria-hidden
+            className="absolute top-0 z-[25] will-change-transform"
+            style={
+              {
+                left: item.left,
+                width: item.size,
+                height: item.size,
+                "--drift": `${item.drift}px`,
+                "--rotate": `${item.rotate}deg`,
+                "--item-opacity": item.opacity,
+                animation: `preloader-fall ${item.duration}ms ease-in-out ${item.delay}ms both`,
+              } as React.CSSProperties
+            }
+          >
+            <StudyItemIcon kind={item.kind} color={item.color} />
+          </div>
+        ))}
 
       {/* Radial water splash + impact ripple, fired the moment the drop
           hits center (phase flips to "loading" at DROP_MS). Pure CSS
