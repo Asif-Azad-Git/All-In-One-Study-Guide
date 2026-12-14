@@ -25,6 +25,20 @@ const IMAGE_CANDIDATES = [
 
 type Phase = "drop" | "loading" | "exit" | "done";
 
+const SPLASH_DROPLETS = [
+  { mx: 53, my: -23, ex: 92, ey: 18, size: 7, delay: 0 },
+  { mx: 27, my: 14, ex: 46, ey: 78, size: 5, delay: 25 },
+  { mx: 26, my: 37, ex: 45, ey: 116, size: 8, delay: 10 },
+  { mx: -18, my: 15, ex: -31, ey: 80, size: 4, delay: 40 },
+  { mx: -40, my: 23, ex: -70, ey: 93, size: 6, delay: 15 },
+  { mx: -40, my: -25, ex: -70, ey: 16, size: 5, delay: 35 },
+  { mx: -55, my: -45, ex: -95, ey: -17, size: 7, delay: 5 },
+  { mx: -4, my: -53, ex: -6, ey: -30, size: 4, delay: 45 },
+  { mx: 9, my: -70, ex: 16, ey: -57, size: 6, delay: 20 },
+  { mx: 40, my: -33, ex: 69, ey: 2, size: 5, delay: 30 },
+];
+
+
 const DROP_MS = 650;
 const LOAD_MS = 1100;
 const EXIT_MS = 650;
@@ -150,8 +164,13 @@ export function PreloaderIntro() {
           100% { transform: translate3d(-50%,-6px,0) scale(1.25,0.55); opacity:0; }
         }
         @keyframes preloader-ripple {
-          0% { transform: translate3d(-50%,-50%,0) scale(0.2); opacity:0.9; }
-          100% { transform: translate3d(-50%,-50%,0) scale(2.6); opacity:0; }
+          0% { transform: translate3d(-50%,-50%,0) scale(0.2); opacity:0.85; }
+          100% { transform: translate3d(-50%,-50%,0) scale(3.2); opacity:0; }
+        }
+        @keyframes preloader-splash {
+          0% { transform: translate3d(-50%,-50%,0) scale(1); opacity:1; }
+          55% { transform: translate3d(calc(-50% + var(--mx)), calc(-50% + var(--my)), 0) scale(0.85); opacity:0.95; }
+          100% { transform: translate3d(calc(-50% + var(--ex)), calc(-50% + var(--ey)), 0) scale(0.25); opacity:0; }
         }
         @keyframes preloader-bg-in {
           from { transform: scale(1.06); opacity:0.4; }
@@ -204,12 +223,40 @@ export function PreloaderIntro() {
         />
       )}
 
-      {/* Ripple at impact */}
+      {/* Radial water splash + impact ripple, fired the moment the drop
+          hits center (phase flips to "loading" at DROP_MS). Pure CSS
+          translate3d/scale/opacity — no particle library. */}
       {phase === "loading" && (
-        <div
-          className="absolute left-1/2 top-1/2 z-30 h-10 w-10 rounded-full border border-white/70 will-change-transform"
-          style={{ animation: "preloader-ripple 700ms ease-out both" }}
-        />
+        <>
+          <div
+            className="absolute left-1/2 top-1/2 z-30 h-10 w-10 rounded-full border border-white/70 will-change-transform"
+            style={{ animation: "preloader-ripple 750ms ease-out both" }}
+          />
+          <div
+            className="absolute left-1/2 top-1/2 z-30 h-16 w-16 rounded-full border border-white/35 will-change-transform"
+            style={{ animation: "preloader-ripple 900ms ease-out 90ms both" }}
+          />
+          {SPLASH_DROPLETS.map((d, i) => (
+            <div
+              key={i}
+              className="absolute left-1/2 top-1/2 z-30 rounded-full will-change-transform"
+              style={
+                {
+                  width: d.size,
+                  height: d.size,
+                  background:
+                    "radial-gradient(circle at 35% 30%, rgba(255,255,255,0.98), rgba(165,205,255,0.8) 50%, rgba(90,150,230,0.9))",
+                  boxShadow: "0 2px 10px rgba(120,180,255,0.5)",
+                  "--mx": `${d.mx}px`,
+                  "--my": `${d.my}px`,
+                  "--ex": `${d.ex}px`,
+                  "--ey": `${d.ey}px`,
+                  animation: `preloader-splash 640ms cubic-bezier(0.22,0.61,0.36,1) ${d.delay}ms both`,
+                } as React.CSSProperties
+              }
+            />
+          ))}
+        </>
       )}
 
       {/* Horizontal line split + counter */}
