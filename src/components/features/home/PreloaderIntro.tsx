@@ -40,7 +40,7 @@ const SPLASH_DROPLETS = [
 
 
 const DROP_MS = 650;
-const LOAD_MS = 3900;
+const LOAD_MS = 4800;
 const EXIT_MS = 650;
 
 
@@ -54,29 +54,29 @@ const FALLING_ITEMS: {
   color: string; fall: string;
 }[] = [
   // Left column
-  { kind: "book",       left: "4%",  size: 36, delay: 0,    duration: 4200, drift: 26,  rotate: -14, opacity: 1,    color: "#f59e0b", fall: "74vh" },
-  { kind: "laptop",     left: "10%", size: 42, delay: 150,  duration: 4050, drift: -18, rotate: 10,  opacity: 0.97, color: "#60a5fa", fall: "72vh" },
-  { kind: "pen",        left: "16%", size: 32, delay: 350,  duration: 3850, drift: 14,  rotate: 22,  opacity: 0.98, color: "#f87171", fall: "70vh" },
-  { kind: "calculator", left: "7%",  size: 30, delay: 550,  duration: 3650, drift: 20,  rotate: -10, opacity: 0.96, color: "#34d399", fall: "73vh" },
-  { kind: "book",       left: "20%", size: 28, delay: 750,  duration: 3450, drift: -12, rotate: 16,  opacity: 0.95, color: "#a78bfa", fall: "69vh" },
-  { kind: "pen",        left: "13%", size: 27, delay: 950,  duration: 3250, drift: 18,  rotate: -18, opacity: 0.96, color: "#fbbf24", fall: "71vh" },
-  { kind: "laptop",     left: "23%", size: 30, delay: 1150, duration: 3050, drift: -14, rotate: 12,  opacity: 0.95, color: "#38bdf8", fall: "68vh" },
+  { kind: "book",       left: "4%",  size: 52, delay: 0,    duration: 4200, drift: 26,  rotate: -14, opacity: 1,    color: "#f59e0b", fall: "74vh" },
+  { kind: "laptop",     left: "10%", size: 61, delay: 150,  duration: 4050, drift: -18, rotate: 10,  opacity: 0.97, color: "#60a5fa", fall: "72vh" },
+  { kind: "pen",        left: "16%", size: 46, delay: 350,  duration: 3850, drift: 14,  rotate: 22,  opacity: 0.98, color: "#f87171", fall: "70vh" },
+  { kind: "calculator", left: "7%",  size: 44, delay: 550,  duration: 3650, drift: 20,  rotate: -10, opacity: 0.96, color: "#34d399", fall: "73vh" },
+  { kind: "book",       left: "20%", size: 41, delay: 750,  duration: 3450, drift: -12, rotate: 16,  opacity: 0.95, color: "#a78bfa", fall: "69vh" },
+  { kind: "pen",        left: "13%", size: 39, delay: 950,  duration: 3250, drift: 18,  rotate: -18, opacity: 0.96, color: "#fbbf24", fall: "71vh" },
+  { kind: "laptop",     left: "23%", size: 44, delay: 1414, duration: 3752, drift: -14, rotate: 12,  opacity: 0.95, color: "#38bdf8", fall: "68vh" },
   // Center lane — descend to just above the wave/student, arriving as
   // loading hits 100% and the reveal triggers (never overlapping them).
-  { kind: "book",       left: "36%", size: 34, delay: 100,  duration: 4400, drift: 10,  rotate: -12, opacity: 1,    color: "#f59e0b", fall: "36vh" },
-  { kind: "calculator", left: "44%", size: 29, delay: 400,  duration: 4100, drift: -8,  rotate: 10,  opacity: 0.98, color: "#34d399", fall: "34vh" },
-  { kind: "laptop",     left: "52%", size: 38, delay: 700,  duration: 3800, drift: 12,  rotate: -10, opacity: 0.99, color: "#60a5fa", fall: "37vh" },
-  { kind: "pen",        left: "59%", size: 30, delay: 1000, duration: 3500, drift: -10, rotate: 18,  opacity: 0.97, color: "#f87171", fall: "35vh" },
-  { kind: "book",       left: "47%", size: 27, delay: 1300, duration: 3200, drift: 8,   rotate: 14,  opacity: 0.96, color: "#fb7185", fall: "33vh" },
-  { kind: "calculator", left: "64%", size: 26, delay: 1600, duration: 2900, drift: -12, rotate: -14, opacity: 0.95, color: "#a78bfa", fall: "36vh" },
+  { kind: "book",       left: "36%", size: 49, delay: 100,  duration: 4400, drift: 10,  rotate: -12, opacity: 1,    color: "#f59e0b", fall: "33vh" },
+  { kind: "calculator", left: "44%", size: 42, delay: 400,  duration: 4100, drift: -8,  rotate: 10,  opacity: 0.98, color: "#34d399", fall: "31vh" },
+  { kind: "laptop",     left: "52%", size: 55, delay: 700,  duration: 3800, drift: 12,  rotate: -10, opacity: 0.99, color: "#60a5fa", fall: "34vh" },
+  { kind: "pen",        left: "59%", size: 44, delay: 1230, duration: 4305, drift: -10, rotate: 18,  opacity: 0.97, color: "#f87171", fall: "32vh" },
+  { kind: "book",       left: "47%", size: 39, delay: 1599, duration: 3936, drift: 8,   rotate: 14,  opacity: 0.96, color: "#fb7185", fall: "30vh" },
+  { kind: "calculator", left: "64%", size: 38, delay: 1968, duration: 3567, drift: -12, rotate: -14, opacity: 0.95, color: "#a78bfa", fall: "33vh" },
   // Right column
-  { kind: "laptop",     left: "87%", size: 40, delay: 80,   duration: 4120, drift: -24, rotate: -12, opacity: 0.99, color: "#60a5fa", fall: "72vh" },
-  { kind: "book",       left: "93%", size: 34, delay: 280,  duration: 3920, drift: 16,  rotate: 14,  opacity: 1,    color: "#fbbf24", fall: "74vh" },
-  { kind: "calculator", left: "81%", size: 29, delay: 500,  duration: 3700, drift: -16, rotate: 12,  opacity: 0.97, color: "#34d399", fall: "70vh" },
-  { kind: "pen",        left: "95%", size: 31, delay: 700,  duration: 3500, drift: -20, rotate: -20, opacity: 0.98, color: "#f87171", fall: "71vh" },
-  { kind: "book",       left: "77%", size: 27, delay: 900,  duration: 3300, drift: 12,  rotate: -16, opacity: 0.96, color: "#fb7185", fall: "69vh" },
-  { kind: "laptop",     left: "90%", size: 30, delay: 1100, duration: 3100, drift: -14, rotate: 16,  opacity: 0.95, color: "#38bdf8", fall: "68vh" },
-  { kind: "calculator", left: "84%", size: 26, delay: 1300, duration: 2900, drift: 18,  rotate: -12, opacity: 0.95, color: "#f59e0b", fall: "70vh" },
+  { kind: "laptop",     left: "87%", size: 58, delay: 80,   duration: 4120, drift: -24, rotate: -12, opacity: 0.99, color: "#60a5fa", fall: "72vh" },
+  { kind: "book",       left: "93%", size: 49, delay: 280,  duration: 3920, drift: 16,  rotate: 14,  opacity: 1,    color: "#fbbf24", fall: "74vh" },
+  { kind: "calculator", left: "81%", size: 42, delay: 500,  duration: 3700, drift: -16, rotate: 12,  opacity: 0.97, color: "#34d399", fall: "70vh" },
+  { kind: "pen",        left: "95%", size: 45, delay: 700,  duration: 3500, drift: -20, rotate: -20, opacity: 0.98, color: "#f87171", fall: "71vh" },
+  { kind: "book",       left: "77%", size: 39, delay: 900,  duration: 3300, drift: 12,  rotate: -16, opacity: 0.96, color: "#fb7185", fall: "69vh" },
+  { kind: "laptop",     left: "90%", size: 44, delay: 1353, duration: 3813, drift: -14, rotate: 16,  opacity: 0.95, color: "#38bdf8", fall: "68vh" },
+  { kind: "calculator", left: "84%", size: 38, delay: 1599, duration: 3567, drift: 18,  rotate: -12, opacity: 0.95, color: "#f59e0b", fall: "70vh" },
 ];
 
 function StudyItemIcon({ kind, color }: { kind: StudyItemKind; color: string }) {
