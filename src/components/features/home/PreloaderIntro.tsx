@@ -40,7 +40,7 @@ const SPLASH_DROPLETS = [
 
 
 const DROP_MS = 650;
-const LOAD_MS = 1100;
+const LOAD_MS = 2800;
 const EXIT_MS = 650;
 
 function FallbackScene() {
@@ -80,6 +80,8 @@ export function PreloaderIntro() {
   const imageSrc = candidate < IMAGE_CANDIDATES.length ? IMAGE_CANDIDATES[candidate] : null;
   const lineRef = useRef<HTMLDivElement>(null);
   const counterRef = useRef<HTMLSpanElement>(null);
+  const studentRef = useRef<HTMLDivElement>(null);
+  const waveWrapRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -109,6 +111,11 @@ export function PreloaderIntro() {
             }
             if (counterRef.current) {
               counterRef.current.textContent = `${Math.round(eased * 100)}%`;
+            }
+            if (studentRef.current && waveWrapRef.current) {
+              const w = waveWrapRef.current.clientWidth;
+              studentRef.current.style.transform =
+                `translate3d(${eased * w}px,0,0)`;
             }
             if (t < 1) {
               raf = requestAnimationFrame(tick);
@@ -171,6 +178,22 @@ export function PreloaderIntro() {
           0% { transform: translate3d(-50%,-50%,0) scale(1); opacity:1; }
           55% { transform: translate3d(calc(-50% + var(--mx)), calc(-50% + var(--my)), 0) scale(0.85); opacity:0.95; }
           100% { transform: translate3d(calc(-50% + var(--ex)), calc(-50% + var(--ey)), 0) scale(0.25); opacity:0; }
+        }
+        @keyframes preloader-wave-flow {
+          from { transform: translate3d(0,0,0); }
+          to { transform: translate3d(-50%,0,0); }
+        }
+        @keyframes preloader-student-bob {
+          0%,100% { transform: translate3d(0,0,0); }
+          50% { transform: translate3d(0,-3px,0); }
+        }
+        @keyframes preloader-limb-a {
+          0%,100% { transform: rotate(24deg); }
+          50% { transform: rotate(-24deg); }
+        }
+        @keyframes preloader-limb-b {
+          0%,100% { transform: rotate(-24deg); }
+          50% { transform: rotate(24deg); }
         }
         @keyframes preloader-bg-in {
           from { transform: scale(1.06); opacity:0.4; }
@@ -259,26 +282,85 @@ export function PreloaderIntro() {
         </>
       )}
 
-      {/* Horizontal line split + counter */}
+      {/* Animated water wave + walking student + LOADING counter.
+          Wave expands from center (scaleX, synced to counter); the student
+          walks left->right across it over the same progress. */}
       <div
         className="absolute inset-0 z-30 transition-opacity duration-300"
         style={{ opacity: exiting ? 0 : 1 }}
       >
         <div
-          ref={lineRef}
-          className="absolute left-1/2 top-1/2 h-[2px] w-[min(420px,72vw)] origin-center rounded-full bg-white shadow-[0_0_18px_rgba(255,255,255,0.65)] will-change-transform"
-          style={{ transform: "translate3d(-50%,0,0) scaleX(0)" }}
-        />
-        <div className="absolute left-1/2 top-1/2 mt-6 -translate-x-1/2 text-center">
+          ref={waveWrapRef}
+          className="absolute left-1/2 top-1/2 w-[min(560px,84vw)] -translate-x-1/2"
+        >
+          {/* Student (2.5D vector, backpack) walking across the wave */}
+          <div
+            ref={studentRef}
+            className="absolute bottom-[10px] left-0 z-10 will-change-transform"
+            style={{ transform: "translate3d(0,0,0)" }}
+          >
+            <div style={{ animation: "preloader-student-bob 420ms ease-in-out infinite" }}>
+              <svg width="34" height="46" viewBox="0 0 34 46" aria-hidden className="-translate-x-1/2">
+                {/* backpack */}
+                <rect x="3" y="14" width="9" height="14" rx="3.5" fill="#f59e0b" />
+                <rect x="5.5" y="17" width="4" height="6" rx="1.5" fill="#b45309" />
+                {/* torso */}
+                <path d="M14 13 Q17 11 20 13 L21 26 L13 26 Z" fill="#2563eb" />
+                {/* head */}
+                <circle cx="17" cy="8" r="5" fill="#f2c79b" />
+                <path d="M12 8 Q12 2.5 17 2.5 Q22 2.5 22 8 Q19 5.5 17 5.5 Q15 5.5 12 8Z" fill="#1f2937" />
+                {/* arm (swings opposite to front leg) */}
+                <g style={{ transformOrigin: "19px 15px", animation: "preloader-limb-b 420ms ease-in-out infinite" }}>
+                  <path d="M19 15 L23 23" stroke="#f2c79b" strokeWidth="3.4" strokeLinecap="round" />
+                </g>
+                {/* legs: natural stride */}
+                <g style={{ transformOrigin: "15px 26px", animation: "preloader-limb-a 420ms ease-in-out infinite" }}>
+                  <path d="M15 26 L14 38" stroke="#1e3a5f" strokeWidth="4" strokeLinecap="round" />
+                  <path d="M14 38 L18 38" stroke="#111827" strokeWidth="3" strokeLinecap="round" />
+                </g>
+                <g style={{ transformOrigin: "19px 26px", animation: "preloader-limb-b 420ms ease-in-out infinite" }}>
+                  <path d="M19 26 L20 38" stroke="#2b4c7e" strokeWidth="4" strokeLinecap="round" />
+                  <path d="M20 38 L24 38" stroke="#111827" strokeWidth="3" strokeLinecap="round" />
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          {/* Flowing water wave line (expands from center via scaleX) */}
+          <div
+            ref={lineRef}
+            className="relative h-[22px] origin-center overflow-hidden will-change-transform"
+            style={{ transform: "translate3d(-50%,0,0) scaleX(0)", left: "50%" }}
+          >
+            <svg
+              aria-hidden
+              className="absolute left-0 top-0 h-full w-[200%] will-change-transform"
+              viewBox="0 0 1120 22"
+              preserveAspectRatio="none"
+              style={{ animation: "preloader-wave-flow 1.6s linear infinite" }}
+            >
+              <path
+                d="M0 11 Q35 2 70 11 T140 11 T210 11 T280 11 T350 11 T420 11 T490 11 T560 11 T630 11 T700 11 T770 11 T840 11 T910 11 T980 11 T1050 11 T1120 11"
+                fill="none" stroke="rgba(255,255,255,0.95)" strokeWidth="2.5" strokeLinecap="round"
+              />
+              <path
+                d="M0 15 Q35 7 70 15 T140 15 T210 15 T280 15 T350 15 T420 15 T490 15 T560 15 T630 15 T700 15 T770 15 T840 15 T910 15 T980 15 T1050 15 T1120 15"
+                fill="none" stroke="rgba(147,197,253,0.55)" strokeWidth="2" strokeLinecap="round"
+              />
+            </svg>
+          </div>
+        </div>
+
+        <div className="absolute left-1/2 top-1/2 mt-10 -translate-x-1/2 text-center">
+          <p className="text-xs font-semibold uppercase tracking-[0.45em] text-white/85">
+            Loading
+          </p>
           <span
             ref={counterRef}
-            className="text-sm font-medium tracking-[0.35em] text-white/90 tabular-nums"
+            className="mt-1.5 block text-sm font-medium tracking-[0.35em] text-white/90 tabular-nums"
           >
             0%
           </span>
-          <p className="mt-2 text-[11px] uppercase tracking-[0.3em] text-white/55">
-            All-in-One Study Guide
-          </p>
         </div>
       </div>
     </div>
