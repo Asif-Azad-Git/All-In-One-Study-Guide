@@ -44,6 +44,8 @@ export default function Home() {
   const [notes, setNotes] = useState<(Note & { topics?: string })[]>(featuredNotes);
   const [uploadOpen, setUploadOpen] = useState(false);
   const [downloadUrls, setDownloadUrls] = useState<Record<string, string>>({});
+  const [usingDemoData, setUsingDemoData] = useState(true);
+  const [downloadError, setDownloadError] = useState("");
 
   function toggleBookmark(id: string) {
     const next = bookmarks.includes(id) ? bookmarks.filter((b) => b !== id) : [...bookmarks, id];
@@ -97,13 +99,26 @@ export default function Home() {
   useEffect(() => {
     let cancelled = false;
     fetchNotes().then((apiNotes) => {
-      if (!cancelled && apiNotes && apiNotes.length > 0) setNotes(apiNotes);
+      if (cancelled) return;
+      if (apiNotes && apiNotes.length > 0) {
+        setNotes(apiNotes);
+        setUsingDemoData(false);
+      }
     });
     return () => { cancelled = true; };
   }, []);
 
   async function requestDownload(note: Note) {
     const result = await verifyNoteDownload(note.id);
+    if (!result.ok) {
+      setDownloadError(
+        usingDemoData
+          ? "Demo note — connect Supabase (see README) for real downloads."
+          : result.error,
+      );
+      return;
+    }
+    setDownloadError("");
     if (result.ok) {
       setDownloadUrls((prev) => ({ ...prev, [note.id]: result.downloadUrl }));
       window.open(result.downloadUrl, "_blank", "noopener,noreferrer");
@@ -116,6 +131,16 @@ export default function Home() {
       <DepartmentTicker />
       <section id="notes" className="mx-auto max-w-[1200px] scroll-mt-24 px-4 py-14 sm:px-6 lg:px-10">
         <FeaturedHeading />
+        {usingDemoData && (
+          <p className="mt-4 w-fit rounded-full border border-[#e3dccb] bg-white/60 px-3 py-1 text-xs text-[#6b6455]">
+            Showing demo notes — connect Supabase (see README) to load real uploads.
+          </p>
+        )}
+        {downloadError && (
+          <p role="alert" className="mt-3 w-fit rounded-full border border-red-200 bg-red-50 px-3 py-1 text-xs text-red-700">
+            {downloadError}
+          </p>
+        )}
         <NotesGrid notes={filtered} bookmarks={bookmarks} onToggleBookmark={toggleBookmark} onOpen={openNote} />
         <div className="mt-12 border-y border-[#e3dccb] py-5">
           <FilterBar category={category} onCategoryChange={setCategory}
@@ -133,7 +158,7 @@ export default function Home() {
         downloadUrl={selected ? downloadUrls[selected.id] : undefined}
         onRequestDownload={requestDownload} onClose={() => setSelected(null)} />
       <UploadNoteModal open={uploadOpen} onClose={() => setUploadOpen(false)}
-        onSuccess={(note) => setNotes((prev) => [note, ...prev.filter((n) => n.id !== note.id && !n.id.startsWith("archive-"))])} />
+        onSuccess={(note) => { setUsingDemoData(false); setNotes((prev) => [note, ...prev.filter((n) => n.id !== note.id && !n.id.startsWith("archive-"))]); }} />
       <PasswordUnlockModal key={unlockTarget?.id ?? "none"} note={unlockTarget}
         onClose={() => setUnlockTarget(null)}
         onUnlocked={(note, downloadUrl) => {
