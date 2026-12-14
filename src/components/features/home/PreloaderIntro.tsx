@@ -40,7 +40,7 @@ const SPLASH_DROPLETS = [
 
 
 const DROP_MS = 650;
-const LOAD_MS = 2800;
+const LOAD_MS = 3900;
 const EXIT_MS = 650;
 
 function FallbackScene() {
@@ -105,9 +105,15 @@ export function PreloaderIntro() {
           const start = performance.now();
           const tick = (now: number) => {
             const t = Math.min((now - start) / LOAD_MS, 1);
-            const eased = 1 - Math.pow(1 - t, 3);
+            const eased = t; // steady linear walk, synced to counter
             if (lineRef.current) {
-              lineRef.current.style.transform = `translate3d(-50%,0,0) scaleX(${eased})`;
+              // Wave spans the full walk width edge-to-edge from the start;
+              // it settles in (scaleY/opacity) over the first 12% so its
+              // tips always align exactly with the student's start/end.
+              const settle = Math.min(t / 0.12, 1);
+              lineRef.current.style.transform =
+                `translate3d(0,0,0) scaleY(${0.4 + settle * 0.6})`;
+              lineRef.current.style.opacity = `${settle}`;
             }
             if (counterRef.current) {
               counterRef.current.textContent = `${Math.round(eased * 100)}%`;
@@ -299,7 +305,7 @@ export function PreloaderIntro() {
             className="absolute bottom-[10px] left-0 z-10 will-change-transform"
             style={{ transform: "translate3d(0,0,0)" }}
           >
-            <div style={{ animation: "preloader-student-bob 420ms ease-in-out infinite" }}>
+            <div style={{ animation: "preloader-student-bob 560ms ease-in-out infinite" }}>
               <svg width="34" height="46" viewBox="0 0 34 46" aria-hidden className="-translate-x-1/2">
                 {/* backpack */}
                 <rect x="3" y="14" width="9" height="14" rx="3.5" fill="#f59e0b" />
@@ -310,15 +316,15 @@ export function PreloaderIntro() {
                 <circle cx="17" cy="8" r="5" fill="#f2c79b" />
                 <path d="M12 8 Q12 2.5 17 2.5 Q22 2.5 22 8 Q19 5.5 17 5.5 Q15 5.5 12 8Z" fill="#1f2937" />
                 {/* arm (swings opposite to front leg) */}
-                <g style={{ transformOrigin: "19px 15px", animation: "preloader-limb-b 420ms ease-in-out infinite" }}>
+                <g style={{ transformOrigin: "19px 15px", animation: "preloader-limb-b 560ms ease-in-out infinite" }}>
                   <path d="M19 15 L23 23" stroke="#f2c79b" strokeWidth="3.4" strokeLinecap="round" />
                 </g>
                 {/* legs: natural stride */}
-                <g style={{ transformOrigin: "15px 26px", animation: "preloader-limb-a 420ms ease-in-out infinite" }}>
+                <g style={{ transformOrigin: "15px 26px", animation: "preloader-limb-a 560ms ease-in-out infinite" }}>
                   <path d="M15 26 L14 38" stroke="#1e3a5f" strokeWidth="4" strokeLinecap="round" />
                   <path d="M14 38 L18 38" stroke="#111827" strokeWidth="3" strokeLinecap="round" />
                 </g>
-                <g style={{ transformOrigin: "19px 26px", animation: "preloader-limb-b 420ms ease-in-out infinite" }}>
+                <g style={{ transformOrigin: "19px 26px", animation: "preloader-limb-b 560ms ease-in-out infinite" }}>
                   <path d="M19 26 L20 38" stroke="#2b4c7e" strokeWidth="4" strokeLinecap="round" />
                   <path d="M20 38 L24 38" stroke="#111827" strokeWidth="3" strokeLinecap="round" />
                 </g>
@@ -329,8 +335,8 @@ export function PreloaderIntro() {
           {/* Flowing water wave line (expands from center via scaleX) */}
           <div
             ref={lineRef}
-            className="relative h-[22px] origin-center overflow-hidden will-change-transform"
-            style={{ transform: "translate3d(-50%,0,0) scaleX(0)", left: "50%" }}
+            className="relative h-[22px] w-full origin-center overflow-hidden will-change-transform"
+            style={{ transform: "translate3d(0,0,0) scaleY(0.4)", opacity: 0 }}
           >
             <svg
               aria-hidden
