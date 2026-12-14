@@ -40,7 +40,7 @@ const SPLASH_DROPLETS = [
 
 
 const DROP_MS = 650;
-const LOAD_MS = 3300;
+const LOAD_MS = 2500;
 const EXIT_MS = 650;
 
 
@@ -54,29 +54,29 @@ const FALLING_ITEMS: {
   color: string; fall: string;
 }[] = [
   // Left column
-  { kind: "book",       left: "4%",  size: 52, delay: 0, duration: 3900, drift: 26,  rotate: -14, opacity: 1,    color: "#f59e0b", fall: "74vh" },
-  { kind: "laptop",     left: "10%", size: 61, delay: 139, duration: 3761, drift: -18, rotate: 10,  opacity: 0.97, color: "#60a5fa", fall: "72vh" },
-  { kind: "pen",        left: "16%", size: 46, delay: 325, duration: 3575, drift: 14,  rotate: 22,  opacity: 0.98, color: "#f87171", fall: "70vh" },
-  { kind: "calculator", left: "7%",  size: 44, delay: 511, duration: 3389, drift: 20,  rotate: -10, opacity: 0.96, color: "#34d399", fall: "73vh" },
-  { kind: "book",       left: "20%", size: 41, delay: 696, duration: 3204, drift: -12, rotate: 16,  opacity: 0.95, color: "#a78bfa", fall: "69vh" },
-  { kind: "pen",        left: "13%", size: 39, delay: 882, duration: 3018, drift: 18,  rotate: -18, opacity: 0.96, color: "#fbbf24", fall: "71vh" },
-  { kind: "laptop",     left: "23%", size: 44, delay: 972, duration: 2580, drift: -14, rotate: 12,  opacity: 0.95, color: "#38bdf8", fall: "68vh" },
+  { kind: "book",       left: "4%",  size: 52, delay: 0, duration: 3100, drift: 26,  rotate: -14, opacity: 1,    color: "#f59e0b", fall: "74vh" },
+  { kind: "laptop",     left: "10%", size: 61, delay: 110, duration: 2990, drift: -18, rotate: 10,  opacity: 0.97, color: "#60a5fa", fall: "72vh" },
+  { kind: "pen",        left: "16%", size: 46, delay: 258, duration: 2842, drift: 14,  rotate: 22,  opacity: 0.98, color: "#f87171", fall: "70vh" },
+  { kind: "calculator", left: "7%",  size: 44, delay: 406, duration: 2694, drift: 20,  rotate: -10, opacity: 0.96, color: "#34d399", fall: "73vh" },
+  { kind: "book",       left: "20%", size: 41, delay: 553, duration: 2547, drift: -12, rotate: 16,  opacity: 0.95, color: "#a78bfa", fall: "69vh" },
+  { kind: "pen",        left: "13%", size: 39, delay: 701, duration: 2399, drift: 18,  rotate: -18, opacity: 0.96, color: "#fbbf24", fall: "71vh" },
+  { kind: "laptop",     left: "23%", size: 44, delay: 848, duration: 2252, drift: -14, rotate: 12,  opacity: 0.95, color: "#38bdf8", fall: "68vh" },
   // Center lane — descend to just above the wave/student, arriving as
   // loading hits 100% and the reveal triggers (never overlapping them).
-  { kind: "book",       left: "36%", size: 49, delay: 87, duration: 3813, drift: 10,  rotate: -12, opacity: 1,    color: "#f59e0b", fall: "33vh" },
-  { kind: "calculator", left: "44%", size: 42, delay: 347, duration: 3553, drift: -8,  rotate: 10,  opacity: 0.98, color: "#34d399", fall: "31vh" },
-  { kind: "laptop",     left: "52%", size: 55, delay: 607, duration: 3293, drift: 12,  rotate: -10, opacity: 0.99, color: "#60a5fa", fall: "34vh" },
-  { kind: "pen",        left: "59%", size: 44, delay: 846, duration: 2960, drift: -10, rotate: 18,  opacity: 0.97, color: "#f87171", fall: "32vh" },
-  { kind: "book",       left: "47%", size: 39, delay: 1099, duration: 2706, drift: 8,   rotate: 14,  opacity: 0.96, color: "#fb7185", fall: "30vh" },
-  { kind: "calculator", left: "64%", size: 38, delay: 1353, duration: 2452, drift: -12, rotate: -14, opacity: 0.95, color: "#a78bfa", fall: "33vh" },
+  { kind: "book",       left: "36%", size: 49, delay: 69, duration: 3031, drift: 10,  rotate: -12, opacity: 1,    color: "#f59e0b", fall: "33vh" },
+  { kind: "calculator", left: "44%", size: 42, delay: 276, duration: 2824, drift: -8,  rotate: 10,  opacity: 0.98, color: "#34d399", fall: "31vh" },
+  { kind: "laptop",     left: "52%", size: 55, delay: 482, duration: 2618, drift: 12,  rotate: -10, opacity: 0.99, color: "#60a5fa", fall: "34vh" },
+  { kind: "pen",        left: "59%", size: 44, delay: 689, duration: 2411, drift: -10, rotate: 18,  opacity: 0.97, color: "#f87171", fall: "32vh" },
+  { kind: "book",       left: "47%", size: 39, delay: 895, duration: 2205, drift: 8,   rotate: 14,  opacity: 0.96, color: "#fb7185", fall: "30vh" },
+  { kind: "calculator", left: "64%", size: 38, delay: 1102, duration: 1998, drift: -12, rotate: -14, opacity: 0.95, color: "#a78bfa", fall: "33vh" },
   // Right column
-  { kind: "laptop",     left: "87%", size: 58, delay: 74, duration: 3826, drift: -24, rotate: -12, opacity: 0.99, color: "#60a5fa", fall: "72vh" },
-  { kind: "book",       left: "93%", size: 49, delay: 260, duration: 3640, drift: 16,  rotate: 14,  opacity: 1,    color: "#fbbf24", fall: "74vh" },
-  { kind: "calculator", left: "81%", size: 42, delay: 464, duration: 3436, drift: -16, rotate: 12,  opacity: 0.97, color: "#34d399", fall: "70vh" },
-  { kind: "pen",        left: "95%", size: 45, delay: 650, duration: 3250, drift: -20, rotate: -20, opacity: 0.98, color: "#f87171", fall: "71vh" },
-  { kind: "book",       left: "77%", size: 39, delay: 836, duration: 3064, drift: 12,  rotate: -16, opacity: 0.96, color: "#fb7185", fall: "69vh" },
-  { kind: "laptop",     left: "90%", size: 44, delay: 930, duration: 2621, drift: -14, rotate: 16,  opacity: 0.95, color: "#38bdf8", fall: "68vh" },
-  { kind: "calculator", left: "84%", size: 38, delay: 1099, duration: 2452, drift: 18,  rotate: -12, opacity: 0.95, color: "#f59e0b", fall: "70vh" },
+  { kind: "laptop",     left: "87%", size: 58, delay: 59, duration: 3041, drift: -24, rotate: -12, opacity: 0.99, color: "#60a5fa", fall: "72vh" },
+  { kind: "book",       left: "93%", size: 49, delay: 207, duration: 2893, drift: 16,  rotate: 14,  opacity: 1,    color: "#fbbf24", fall: "74vh" },
+  { kind: "calculator", left: "81%", size: 42, delay: 369, duration: 2731, drift: -16, rotate: 12,  opacity: 0.97, color: "#34d399", fall: "70vh" },
+  { kind: "pen",        left: "95%", size: 45, delay: 517, duration: 2583, drift: -20, rotate: -20, opacity: 0.98, color: "#f87171", fall: "71vh" },
+  { kind: "book",       left: "77%", size: 39, delay: 665, duration: 2435, drift: 12,  rotate: -16, opacity: 0.96, color: "#fb7185", fall: "69vh" },
+  { kind: "laptop",     left: "90%", size: 44, delay: 812, duration: 2288, drift: -14, rotate: 16,  opacity: 0.95, color: "#38bdf8", fall: "68vh" },
+  { kind: "calculator", left: "84%", size: 38, delay: 959, duration: 2141, drift: 18,  rotate: -12, opacity: 0.95, color: "#f59e0b", fall: "70vh" },
 ];
 
 function StudyItemIcon({ kind, color }: { kind: StudyItemKind; color: string }) {
@@ -458,11 +458,13 @@ export function PreloaderIntro() {
         </div>
 
         <div className="absolute left-1/2 top-1/2 mt-10 -translate-x-1/2 text-center">
-          <p
-            className="bg-gradient-to-r from-amber-200 via-orange-300 to-sky-300 bg-clip-text text-base font-bold uppercase tracking-[0.55em] text-transparent sm:text-lg"
-            style={{ filter: "drop-shadow(0 2px 10px rgba(0,0,0,0.65))" }}
-          >
-            Loading
+          <p className="inline-block rounded-full border border-white/25 bg-black/35 px-5 py-1.5 shadow-[0_8px_28px_rgba(0,0,0,0.35)] backdrop-blur-[3px]">
+            <span
+              className="bg-gradient-to-r from-amber-200 via-orange-300 to-sky-300 bg-clip-text text-base font-bold uppercase tracking-[0.55em] text-transparent sm:text-lg"
+              style={{ filter: "drop-shadow(0 2px 10px rgba(0,0,0,0.65))" }}
+            >
+              Loading
+            </span>
           </p>
           <span
             ref={counterRef}
