@@ -18,6 +18,7 @@ import { useEffect, useRef, useState } from "react";
 
 const IMAGE_CANDIDATES = [
   "/images/loading-image.jpg",
+  "/images/loading-image.jpeg",
   "/images/loading-image.webp",
   "/images/loading-image.png",
 ];
@@ -27,23 +28,6 @@ type Phase = "drop" | "loading" | "exit" | "done";
 const DROP_MS = 650;
 const LOAD_MS = 1100;
 const EXIT_MS = 650;
-
-function probeImage(onFound: (src: string) => void) {
-  let cancelled = false;
-  const tryNext = (i: number) => {
-    if (cancelled || i >= IMAGE_CANDIDATES.length) return;
-    const img = new Image();
-    img.onload = () => {
-      if (!cancelled) onFound(IMAGE_CANDIDATES[i]);
-    };
-    img.onerror = () => tryNext(i + 1);
-    img.src = IMAGE_CANDIDATES[i];
-  };
-  tryNext(0);
-  return () => {
-    cancelled = true;
-  };
-}
 
 function FallbackScene() {
   // Lightweight architectural nod to AIUB's circular Gol Building.
@@ -78,11 +62,10 @@ function FallbackScene() {
 
 export function PreloaderIntro() {
   const [phase, setPhase] = useState<Phase>("drop");
-  const [imageSrc, setImageSrc] = useState<string | null>(null);
+  const [candidate, setCandidate] = useState(0);
+  const imageSrc = candidate < IMAGE_CANDIDATES.length ? IMAGE_CANDIDATES[candidate] : null;
   const lineRef = useRef<HTMLDivElement>(null);
   const counterRef = useRef<HTMLSpanElement>(null);
-
-  useEffect(() => probeImage(setImageSrc), []);
 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -135,12 +118,23 @@ export function PreloaderIntro() {
   if (phase === "done") return null;
 
   const exiting = phase === "exit";
-  const panelBg = imageSrc
-    ? {
-        backgroundImage: `url(${imageSrc})`,
-        backgroundSize: "100vw 100vh",
-      }
-    : undefined;
+  const panelImage = (position: "top" | "bottom") =>
+    imageSrc ? (
+      // Plain <img> (not next/image): the file is user-supplied at runtime,
+      // so no optimizer/config can block it. onError walks the candidates.
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={imageSrc}
+        alt=""
+        fetchPriority="high"
+        onError={() => setCandidate((c) => c + 1)}
+        className="absolute left-0 z-10 h-[100vh] w-full object-cover"
+        style={{
+          [position]: 0,
+          animation: "preloader-bg-in 900ms ease-out both",
+        }}
+      />
+    ) : null;
 
   return (
     <div
@@ -168,41 +162,30 @@ export function PreloaderIntro() {
       {/* Split exit panels (top / bottom halves of the scene) */}
       <div
         className="absolute inset-x-0 top-0 h-1/2 overflow-hidden bg-[#141a24] transition-transform duration-[650ms] ease-[cubic-bezier(0.76,0,0.24,1)] will-change-transform"
-        style={{
-          ...panelBg,
-          backgroundPosition: "center top",
-          transform: exiting ? "translate3d(0,-100%,0)" : "translate3d(0,0,0)",
-        }}
+        style={{ transform: exiting ? "translate3d(0,-100%,0)" : "translate3d(0,0,0)" }}
       >
-        {!imageSrc && (
-          <div className="absolute inset-x-0 top-0 h-[100vh]">
-            <FallbackScene />
-          </div>
-        )}
+        <div className="absolute inset-x-0 top-0 z-0 h-[100vh]">
+          <FallbackScene />
+        </div>
+        {panelImage("top")}
       </div>
       <div
         className="absolute inset-x-0 bottom-0 h-1/2 overflow-hidden bg-[#141a24] transition-transform duration-[650ms] ease-[cubic-bezier(0.76,0,0.24,1)] will-change-transform"
-        style={{
-          ...panelBg,
-          backgroundPosition: "center bottom",
-          transform: exiting ? "translate3d(0,100%,0)" : "translate3d(0,0,0)",
-        }}
+        style={{ transform: exiting ? "translate3d(0,100%,0)" : "translate3d(0,0,0)" }}
       >
-        {!imageSrc && (
-          <div className="absolute inset-x-0 bottom-0 h-[100vh]">
-            <FallbackScene />
-          </div>
-        )}
+        <div className="absolute inset-x-0 bottom-0 z-0 h-[100vh]">
+          <FallbackScene />
+        </div>
+        {panelImage("bottom")}
       </div>
 
       {/* Entrance zoom + vignette/glass overlay */}
       <div
-        className="absolute inset-0 transition-opacity duration-500"
+        className="pointer-events-none absolute inset-0 z-20 transition-opacity duration-500"
         style={{
           opacity: exiting ? 0 : 1,
           background:
-            "radial-gradient(ellipse at center, rgba(10,14,20,0.18) 0%, rgba(10,14,20,0.55) 72%, rgba(6,9,14,0.82) 100%)",
-          backdropFilter: "blur(1.5px)",
+            "radial-gradient(ellipse at center, rgba(10,14,20,0.05) 0%, rgba(10,14,20,0.28) 68%, rgba(6,9,14,0.55) 100%)",
           animation: "preloader-bg-in 900ms ease-out both",
         }}
       />
@@ -210,7 +193,7 @@ export function PreloaderIntro() {
       {/* Water drop -> center */}
       {phase === "drop" && (
         <div
-          className="absolute left-1/2 top-1/2 h-7 w-5 will-change-transform"
+          className="absolute left-1/2 top-1/2 z-30 h-7 w-5 will-change-transform"
           style={{
             borderRadius: "50% 50% 50% 50% / 62% 62% 38% 38%",
             background:
@@ -224,14 +207,14 @@ export function PreloaderIntro() {
       {/* Ripple at impact */}
       {phase === "loading" && (
         <div
-          className="absolute left-1/2 top-1/2 h-10 w-10 rounded-full border border-white/70 will-change-transform"
+          className="absolute left-1/2 top-1/2 z-30 h-10 w-10 rounded-full border border-white/70 will-change-transform"
           style={{ animation: "preloader-ripple 700ms ease-out both" }}
         />
       )}
 
       {/* Horizontal line split + counter */}
       <div
-        className="absolute inset-0 transition-opacity duration-300"
+        className="absolute inset-0 z-30 transition-opacity duration-300"
         style={{ opacity: exiting ? 0 : 1 }}
       >
         <div
