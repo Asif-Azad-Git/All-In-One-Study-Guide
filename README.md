@@ -7,6 +7,8 @@ downloaded through short-lived signed URLs.
 Stack: Next.js (App Router) · TypeScript · Tailwind CSS · Shadcn UI (dark
 default) · Framer Motion · Lucide · Supabase (Postgres + private Storage) · Vercel.
 
+> **Status (Dec 2026):** Phase 1 Online Notes Sharing is live on `main`. A new homepage UI phase is in active development on the `HomepageAsif` branch (animated preloader, glassy cursor, blank-canvas rebuild with working Upload), with animation work also tracked on `Animation`.
+
 ## Features
 - Study Hub feed with search, department/semester filters and bookmarks
 - `Ctrl+K` global search that opens the note in the reader
