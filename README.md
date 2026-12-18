@@ -5,11 +5,11 @@ University-Bangladesh (AIUB)**. Students upload, browse, search, read, and
 download course notes — with optional password protection verified
 server-side and files served through short-lived signed URLs.
 
-> **Current branch status (`HomepageAsif`):** the homepage is being rebuilt
-> step by step on top of a clean blank canvas. After the animated preloader,
-> the page currently shows only the **Upload** option (fully working). The
-> complete notes feed/reader experience lives on `main`; homepage animation
-> work lives on `Animation`. See [Branches](#branches).
+> **Status (Dec 2026):** Phase 1 Online Notes Sharing is live, and the new
+> homepage UI phase (animated preloader, glassy cursor, blank-canvas rebuild
+> with working Upload) has been merged from `HomepageAsif`. The homepage is
+> being rebuilt step by step; after the preloader it currently shows only
+> the **Upload** option. See [Branches](#branches).
 
 ## Key features
 
