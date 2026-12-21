@@ -1,6 +1,17 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { cacheLife, cacheTag } from "next/cache";
 import type { Note, NoteFileType } from "@/types/note";
+import { getSupabaseServerClient } from "./server";
+
+/** Cache tag for every public notes read. Invalidate it after a write. */
+export const NOTES_CACHE_TAG = "notes";
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/** Cheap guard so junk ids 404 without a database round-trip (and no Postgres cast error). */
+export function isNoteId(id: string): boolean {
+  return UUID_RE.test(id);
+}
 
 /** DB row. `password_hash` is internal only — never returned to the client. */
 export interface DbNote {
@@ -108,12 +119,31 @@ export async function insertNote(supabase: SupabaseClient, input: NewNoteInput):
 
 /** Internal lookup — includes `password_hash`. Server only. */
 export async function getNoteRowById(supabase: SupabaseClient, id: string): Promise<DbNote | null> {
+  if (!isNoteId(id)) return null;
   const { data, error } = await supabase.from("notes").select("*").eq("id", id).maybeSingle();
   if (error) throw new Error(`Database lookup failed: ${error.message}`);
   return (data as DbNote | null) ?? null;
 }
 
+export type NoteAccessRow = Pick<
+  DbNote,
+  "id" | "file_path" | "file_name" | "file_type" | "drive_url" | "is_protected" | "password_hash"
+>;
+
+/** Just the columns the download check needs — skips the (large) markdown body. */
+export async function getNoteAccessRow(supabase: SupabaseClient, id: string): Promise<NoteAccessRow | null> {
+  if (!isNoteId(id)) return null;
+  const { data, error } = await supabase
+    .from("notes")
+    .select("id,file_path,file_name,file_type,drive_url,is_protected,password_hash")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw new Error(`Database lookup failed: ${error.message}`);
+  return (data as NoteAccessRow | null) ?? null;
+}
+
 export async function getPublicNoteById(supabase: SupabaseClient, id: string): Promise<Note | null> {
+  if (!isNoteId(id)) return null;
   const { data, error } = await supabase
     .from("notes")
     .select(PUBLIC_COLUMNS)
@@ -140,6 +170,25 @@ export async function listPublicNotes(supabase: SupabaseClient, filter: ListNote
   const { data, error } = await q;
   if (error) throw new Error(`Database lookup failed: ${error.message}`);
   return (data as DbNote[]).map(toPublicNote);
+}
+
+/**
+ * Cached reads (Cache Components `use cache`). Repeated feed / note requests
+ * are served from the server cache instead of hitting Supabase every time;
+ * POST /api/notes invalidates `NOTES_CACHE_TAG` so new uploads show at once.
+ */
+export async function listPublicNotesCached(filter: ListNotesFilter): Promise<Note[]> {
+  "use cache";
+  cacheTag(NOTES_CACHE_TAG);
+  cacheLife("minutes");
+  return listPublicNotes(getSupabaseServerClient(), filter);
+}
+
+export async function getPublicNoteByIdCached(id: string): Promise<Note | null> {
+  "use cache";
+  cacheTag(NOTES_CACHE_TAG, `note:${id}`);
+  cacheLife("minutes");
+  return getPublicNoteById(getSupabaseServerClient(), id);
 }
 
 export async function incrementDownloads(supabase: SupabaseClient, id: string): Promise<void> {
