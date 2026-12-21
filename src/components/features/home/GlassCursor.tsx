@@ -24,20 +24,36 @@ export function GlassCursor() {
     let x = -100, y = -100, tx = -100, ty = -100;
     let scale = 1, targetScale = 1, opacity = 0, targetOpacity = 0;
     let raf = 0;
+    let lastTarget: Element | null = null;
+    let cursorHidden: boolean | null = null;
+
+    const start = () => {
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
 
     const onMove = (e: PointerEvent) => {
       tx = e.clientX;
       ty = e.clientY;
       targetOpacity = 1;
       const el = e.target as Element | null;
-      const field = el?.closest?.("input, textarea, select, [contenteditable]");
-      const text = el?.closest?.("[data-magnify], h1, h2, h3");
-      const interactive = el?.closest?.("a, button, [role='button']");
-      targetScale = field ? 0.25 : text ? 3 : interactive ? 1.7 : 1;
-      document.documentElement.style.cursor = field ? "" : "none";
+      // DOM lookups + style writes only when the hovered element changes,
+      // not on every pointermove (avoids forced style recalcs).
+      if (el !== lastTarget) {
+        lastTarget = el;
+        const field = el?.closest?.("input, textarea, select, [contenteditable]");
+        const text = !field && el?.closest?.("[data-magnify], h1, h2, h3");
+        const interactive = !field && !text && el?.closest?.("a, button, [role='button']");
+        targetScale = field ? 0.25 : text ? 3 : interactive ? 1.7 : 1;
+        const hide = !field;
+        if (hide !== cursorHidden) {
+          cursorHidden = hide;
+          document.documentElement.style.cursor = hide ? "none" : "";
+        }
+      }
+      start();
     };
-    const onLeave = () => { targetOpacity = 0; };
-    const onDown = () => { targetScale *= 0.82; };
+    const onLeave = () => { targetOpacity = 0; start(); };
+    const onDown = () => { targetScale *= 0.82; start(); };
 
     const tick = () => {
       x += (tx - x) * 0.22;
@@ -47,9 +63,13 @@ export function GlassCursor() {
       orb.style.transform =
         `translate3d(${x}px,${y}px,0) translate(-50%,-50%) scale(${scale})`;
       orb.style.opacity = `${opacity}`;
-      raf = requestAnimationFrame(tick);
+      // Sleep once everything has settled — no idle 60fps loop burning CPU/battery.
+      const settled =
+        Math.abs(tx - x) < 0.1 && Math.abs(ty - y) < 0.1 &&
+        Math.abs(targetScale - scale) < 0.001 && Math.abs(targetOpacity - opacity) < 0.001;
+      raf = settled ? 0 : requestAnimationFrame(tick);
     };
-    raf = requestAnimationFrame(tick);
+    start();
 
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("pointerdown", onDown, { passive: true });

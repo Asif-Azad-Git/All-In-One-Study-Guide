@@ -155,13 +155,22 @@ export function PreloaderIntro() {
 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let raf = 0;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+
+    // Already played in this tab session: layout's inline script hid it via
+    // CSS before first paint — just unmount, no waiting on every reload.
+    if (document.documentElement.hasAttribute("data-intro-seen")) {
+      timers.push(setTimeout(() => setPhase("done"), 0));
+      return () => timers.forEach(clearTimeout);
+    }
+
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
-    let raf = 0;
-    const timers: ReturnType<typeof setTimeout>[] = [];
     const finish = () => {
       document.body.style.overflow = prevOverflow;
+      try { sessionStorage.setItem("study-guide:intro-seen", "1"); } catch { /* private mode */ }
       setPhase("done");
     };
 
@@ -236,6 +245,7 @@ export function PreloaderIntro() {
   return (
     <div
       aria-hidden
+      data-preloader
       className="fixed inset-0 z-[100]"
       style={{ pointerEvents: exiting ? "none" : "auto" }}
     >

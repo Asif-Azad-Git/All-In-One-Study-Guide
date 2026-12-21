@@ -1,27 +1,25 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { NOTES_BUCKET, SIGNED_URL_TTL_SECONDS } from "./server";
+import {
+  MAX_FILE_SIZE_BYTES,
+  contentTypeFor,
+  sanitizeFileName,
+  validateFileMeta,
+} from "@/lib/notes/file-rules";
 
-export const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
-const ALLOWED_MIME = ["application/pdf", "text/plain", "text/markdown"];
-const ALLOWED_EXT = [".pdf", ".txt", ".md"];
-
-function sanitizeFileName(name: string): string {
-  return name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 120) || "note";
-}
+export { MAX_FILE_SIZE_BYTES };
 
 /** Server-side file check — the client check is UX only, never trust it. */
-export function validateUploadFile(file: File): string | null {
-  const ext = `.${file.name.split(".").pop()?.toLowerCase() ?? ""}`;
-  if (!ALLOWED_MIME.includes(file.type) && !ALLOWED_EXT.includes(ext)) {
-    return "Only PDF or text files are allowed.";
-  }
-  if (file.size === 0) return "File is empty.";
-  if (file.size > MAX_FILE_SIZE_BYTES) return "File exceeds 10 MB.";
-  return null;
+export function validateUploadFile(file: { name: string; size: number; type?: string }): string | null {
+  return validateFileMeta(file);
 }
 
-/** Upload to the private bucket. Returns the storage path (never a public URL). */
+export function noteFilePath(noteId: string, fileName: string): string {
+  return `notes/${noteId}/${sanitizeFileName(fileName)}`;
+}
+
+/** Legacy path: upload a file that was posted to our server (multipart fallback). */
 export async function uploadNoteFile(
   supabase: SupabaseClient,
   file: File,
@@ -29,12 +27,35 @@ export async function uploadNoteFile(
 ): Promise<{ path: string }> {
   const err = validateUploadFile(file);
   if (err) throw new Error(err);
-  const path = `notes/${noteId}/${sanitizeFileName(file.name)}`;
+  const path = noteFilePath(noteId, file.name);
   const { error } = await supabase.storage
     .from(NOTES_BUCKET)
-    .upload(path, file, { contentType: file.type || "application/octet-stream", upsert: false });
+    .upload(path, file, { contentType: contentTypeFor(file.name), upsert: false });
   if (error) throw new Error(`Storage upload failed: ${error.message}`);
   return { path };
+}
+
+/**
+ * Fast path: a one-time signed upload URL (valid 2h) so the browser PUTs the
+ * file straight into the private bucket — no double hop through our server,
+ * no serverless body-size limit, and real upload progress in the UI.
+ */
+export async function createNoteUploadUrl(
+  supabase: SupabaseClient,
+  path: string,
+): Promise<{ signedUrl: string; token: string }> {
+  const { data, error } = await supabase.storage.from(NOTES_BUCKET).createSignedUploadUrl(path);
+  if (error || !data?.signedUrl) {
+    throw new Error(`Could not prepare upload: ${error?.message ?? "no URL returned"}`);
+  }
+  return { signedUrl: data.signedUrl, token: data.token };
+}
+
+/** Size of an uploaded object, or null if it does not exist. */
+export async function getNoteFileSize(supabase: SupabaseClient, path: string): Promise<number | null> {
+  const { data, error } = await supabase.storage.from(NOTES_BUCKET).info(path);
+  if (error || !data) return null;
+  return typeof data.size === "number" ? data.size : null;
 }
 
 export async function createNoteDownloadUrl(

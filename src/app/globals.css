@@ -137,6 +137,8 @@ body {
   background-size: 22px 22px;
 }
 ::selection { background: #d9a441; color: #17150f; }
+/* Intro already played this session (set by an inline script in layout.tsx). */
+html[data-intro-seen] [data-preloader] { display: none !important; }
 @keyframes archive-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 .archive-marquee { animation: archive-marquee 36s linear infinite; }
 .archive-marquee:hover { animation-duration: 90s; }

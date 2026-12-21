@@ -4,7 +4,8 @@ import type { Note } from "@/types/note";
 
 export async function fetchNotes(): Promise<Note[] | null> {
   try {
-    const res = await fetch("/api/notes?limit=50", { cache: "no-store" });
+    // Server caches the feed and sends stale-while-revalidate headers — let the browser reuse it.
+    const res = await fetch("/api/notes?limit=50");
     if (!res.ok) return null;
     const data = await res.json().catch(() => null);
     return Array.isArray(data?.notes) ? (data.notes as Note[]) : null;
