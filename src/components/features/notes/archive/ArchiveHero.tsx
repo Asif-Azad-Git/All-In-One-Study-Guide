@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { HeroKicker } from "./HeroKicker";
-import { WordReveal } from "./WordReveal";
+import { MagnifyText } from "@/components/features/home/MagnifyText";
 import { BrushUnderline } from "./BrushUnderline";
 import { HeroSearch } from "./HeroSearch";
 import { PickChips } from "./PickChips";
@@ -15,8 +15,8 @@ export function ArchiveHero({ query, onQueryChange, activePick, onPick }: {
     <section className="mx-auto max-w-[1200px] px-4 pb-14 pt-14 text-center sm:px-6 sm:pt-20 lg:px-10">
       <HeroKicker />
       <h1 className="mt-8 font-display text-[54px] font-medium leading-[0.98] tracking-[-0.02em] text-[#17150f] sm:text-[84px] lg:text-[112px]">
-        <WordReveal text="ALL NOTES." className="block" />
-        <WordReveal text="ONE PLACE." className="block" />
+        <MagnifyText text="ALL NOTES." className="block" />
+        <MagnifyText text="ONE PLACE." className="block" />
       </h1>
       <BrushUnderline />
       <motion.p variants={riseIn} custom={0.25} initial="hidden" animate="visible"
