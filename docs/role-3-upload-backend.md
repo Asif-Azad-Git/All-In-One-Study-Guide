@@ -49,10 +49,29 @@ create index idx_notes_course_code     on notes (course_code);
 
 ## API
 
-- `POST /api/notes` — multipart submit (file or Drive link, optional password)
-- `GET /api/notes?department=CSE&semester=Fall%202026-27&courseCode=CSE%204211`
-- `GET /api/notes/:id` — one public note
+- `POST /api/notes/upload-url` — `{ fileName, fileSize, fileType }` → `{ uploadUrl, contentType, ticket }`
+  (validates the file, reserves a note id, returns a one-time signed Storage upload URL)
+- `DELETE /api/notes/upload-url` — `{ ticket }` → removes an uploaded-but-never-submitted file
+- `POST /api/notes` — JSON `{ ...fields, source: "file", uploadTicket }` (fast path),
+  JSON/multipart `{ ...fields, source: "drive", driveUrl }`, or multipart `{ ...fields, file }` (fallback)
+- `GET /api/notes?department=CSE&semester=Fall%202026-27&courseCode=CSE%204211` (server-cached, `s-maxage=30`)
+- `GET /api/notes/:id` — one public note (server-cached)
 - `POST /api/notes/verify` — `{ id, password? }` → `{ downloadUrl, fileName, fileType, expiresIn }`
+
+## Fast upload flow
+
+1. The user drops a file (on the drop zone, anywhere on the page, or pastes it).
+2. The browser immediately asks `/api/notes/upload-url` for a signed URL and PUTs the
+   file **straight to Supabase Storage** with live progress — while the form is still being filled.
+3. On submit only a small JSON body is sent. The server verifies the HMAC-signed
+   upload ticket (so nobody can attach someone else's path), checks the object
+   really exists and is ≤ 10 MB, hashes the password in parallel, inserts the row,
+   and invalidates the `notes` cache tag.
+4. If the direct upload is blocked (CORS/network), the client falls back to the
+   classic multipart POST through `/api/notes` automatically.
+
+Files never pass through the Next.js server on the fast path, so there is no
+serverless body-size limit and no double upload.
 
 ## Test
 
