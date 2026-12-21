@@ -5,32 +5,28 @@ import { Eye, EyeOff, Lock } from "lucide-react";
 
 interface PasswordToggleFormProps {
   enabled: boolean;
-  password: string;
-  confirmPassword: string;
   onEnabledChange: (enabled: boolean) => void;
-  onPasswordChange: (value: string) => void;
-  onConfirmChange: (value: string) => void;
   disabled?: boolean;
 }
 
-export function PasswordToggleForm({
-  enabled,
-  password,
-  confirmPassword,
-  onEnabledChange,
-  onPasswordChange,
-  onConfirmChange,
-  disabled,
-}: PasswordToggleFormProps) {
+const fieldClass =
+  "w-full rounded-xl border border-[#e3dccb] bg-white px-3 py-2.5 text-sm text-[#17150f] outline-none transition placeholder:text-[#a8a194] focus:border-[#d9a441] focus:ring-2 focus:ring-[#d9a441]/25 disabled:opacity-60";
+
+/**
+ * Optional password protection. Inputs are uncontrolled (`name="password"` /
+ * `name="confirmPassword"`) so typing never re-renders the whole form; the
+ * modal reads them from FormData on submit.
+ */
+export function PasswordToggleForm({ enabled, onEnabledChange, disabled }: PasswordToggleFormProps) {
   const [show, setShow] = useState(false);
 
   return (
-    <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4">
+    <div className={`rounded-2xl border p-4 transition-colors ${enabled ? "border-[#d9a441]/60 bg-[#fffaf0]" : "border-[#e3dccb] bg-white/60"}`}>
       <div className="flex items-center justify-between gap-4">
-        <label htmlFor="protect-toggle" className="flex items-center gap-2 text-sm font-medium text-zinc-100">
-          <Lock className="size-4 text-zinc-400" aria-hidden />
+        <label htmlFor="protect-toggle" className="flex cursor-pointer items-center gap-2 text-sm font-medium text-[#17150f]">
+          <Lock className="size-4 text-[#9a741f]" aria-hidden />
           Password protection
-          <span className="font-normal text-zinc-400">(optional)</span>
+          <span className="font-normal text-[#6f6a5e]">(optional)</span>
         </label>
         <button
           id="protect-toggle"
@@ -39,40 +35,42 @@ export function PasswordToggleForm({
           aria-checked={enabled}
           disabled={disabled}
           onClick={() => onEnabledChange(!enabled)}
-          className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
-            enabled ? "bg-zinc-50" : "bg-zinc-700"
+          className={`relative h-6 w-11 shrink-0 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d9a441] focus-visible:ring-offset-2 ${
+            enabled ? "bg-[#17150f]" : "bg-[#d8ceb6]"
           } disabled:opacity-50`}
         >
           <span
-            className={`absolute top-0.5 size-5 rounded-full bg-zinc-950 transition-all ${
-              enabled ? "left-[22px]" : "left-0.5"
-            } ${enabled ? "" : "bg-zinc-300"}`}
+            className={`absolute top-0.5 size-5 rounded-full shadow-sm transition-all duration-200 ${
+              enabled ? "left-[22px] bg-[#d9a441]" : "left-0.5 bg-white"
+            }`}
           />
           <span className="sr-only">Toggle password protection</span>
         </button>
       </div>
 
       {enabled && (
-        <div className="mt-4 space-y-3">
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <div>
-            <label htmlFor="note-password" className="mb-1 block text-xs text-zinc-400">
+            <label htmlFor="note-password" className="mb-1 block text-xs font-medium text-[#6f6a5e]">
               Password (min. 6 characters)
             </label>
             <div className="relative">
               <input
                 id="note-password"
+                name="password"
                 type={show ? "text" : "password"}
-                value={password}
                 autoComplete="new-password"
+                minLength={6}
+                maxLength={200}
+                required
                 disabled={disabled}
-                onChange={(e) => onPasswordChange(e.target.value)}
-                className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 pr-10 text-sm text-zinc-100 outline-none focus:border-zinc-400"
+                className={`${fieldClass} pr-10`}
               />
               <button
                 type="button"
                 disabled={disabled}
                 onClick={() => setShow((v) => !v)}
-                className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-zinc-400 hover:text-zinc-100"
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-[#6f6a5e] hover:text-[#17150f]"
                 aria-label={show ? "Hide password" : "Show password"}
               >
                 {show ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
@@ -80,21 +78,21 @@ export function PasswordToggleForm({
             </div>
           </div>
           <div>
-            <label htmlFor="note-password-confirm" className="mb-1 block text-xs text-zinc-400">
+            <label htmlFor="note-password-confirm" className="mb-1 block text-xs font-medium text-[#6f6a5e]">
               Confirm password
             </label>
             <input
               id="note-password-confirm"
+              name="confirmPassword"
               type={show ? "text" : "password"}
-              value={confirmPassword}
               autoComplete="new-password"
+              required
               disabled={disabled}
-              onChange={(e) => onConfirmChange(e.target.value)}
-              className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 outline-none focus:border-zinc-400"
+              className={fieldClass}
             />
           </div>
-          <p className="text-xs text-zinc-500">
-            The password is hashed on the server before it is stored. It is never saved in plain text.
+          <p className="text-xs text-[#6f6a5e] sm:col-span-2">
+            Hashed on the server before it is stored — never saved in plain text.
           </p>
         </div>
       )}
